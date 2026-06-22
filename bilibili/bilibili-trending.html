@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="referrer" content="no-referrer">
+    <title>热门 - 哔哩哔哩</title>
+    <style>
+        :root {
+            --bili-pink: #fb7299; --bili-blue: #00a1d6;
+            --bili-bg: #f4f5f7; --bili-bg-dark: #f1f2f5;
+            --bili-white: #ffffff; --bili-text: #18191c;
+            --bili-text-secondary: #9499a0; --bili-text-muted: #c0c4cc;
+            --bili-border: #e3e5e7; --radius: 8px; --radius-sm: 6px;
+            --bottom-nav-h: 56px; --header-h: 48px;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", sans-serif;
+            background: #e8eaed; display:flex; justify-content:center; align-items:center;
+            min-height:100vh; -webkit-tap-highlight-color:transparent; user-select:none;
+        }
+        .phone-frame {
+            width:100%; max-width:430px; height:100vh; max-height:932px;
+            background:var(--bili-bg); position:relative; overflow:hidden;
+            box-shadow:0 0 0 1px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.15);
+            display:flex; flex-direction:column;
+        }
+        @media (min-width:431px) { .phone-frame { border-radius:20px; height:92vh; } }
+        @media (max-width:430px) { .phone-frame { max-height:100vh; max-width:100%; box-shadow:none; border-radius:0; } }
+
+        .toast {
+            position:fixed; top:24px; left:50%; transform:translateX(-50%) translateY(-120px);
+            background:#18191c; color:#fff; padding:12px 28px; border-radius:20px;
+            font-size:14px; z-index:9999; pointer-events:none; white-space:nowrap;
+            transition:transform 0.35s cubic-bezier(0.16,1,0.3,1);
+            box-shadow:0 8px 24px rgba(0,0,0,0.18);
+        }
+        .toast.show { transform:translateX(-50%) translateY(0); }
+        .toast.success { background:#52c41a; } .toast.error { background:#ff4d4f; }
+
+        /* ========== 列表页 ========== */
+        .page-content { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+        .page-content::-webkit-scrollbar { display:none; }
+
+        .page-header {
+            background:var(--bili-white); padding:0 16px; height:var(--header-h);
+            display:flex; align-items:center; justify-content:space-between;
+            position:sticky; top:0; z-index:30; border-bottom:1px solid var(--bili-border);
+        }
+        .page-header .header-title { font-size:17px; font-weight:600; color:var(--bili-text); }
+
+        .trending-tabs {
+            display:flex; background:var(--bili-white);
+            border-bottom:1px solid var(--bili-border);
+            position:sticky; top:var(--header-h); z-index:29;
+        }
+        .trending-tabs .ttab {
+            flex:1; text-align:center; padding:12px 0; font-size:14px;
+            color:var(--bili-text-secondary); cursor:pointer; position:relative;
+        }
+        .trending-tabs .ttab.active { color:var(--bili-pink); font-weight:600; }
+        .trending-tabs .ttab.active::after {
+            content:""; position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+            width:24px; height:2px; background:var(--bili-pink); border-radius:1px;
+        }
+
+        .rank-video-list { padding:0 16px; }
+        .rank-video-item {
+            display:flex; gap:12px; padding:12px 0;
+            border-bottom:1px solid var(--bili-bg-dark); cursor:pointer; align-items:flex-start;
+        }
+        .rank-video-item:active { background:#fafafa; }
+        .rank-video-item .rank-num { font-size:18px; font-weight:800; width:26px; text-align:center; flex-shrink:0; color:var(--bili-text-muted); font-style:italic; }
+        .rank-video-item:nth-child(1) .rank-num { color:#ff4d4f; font-size:22px; }
+        .rank-video-item:nth-child(2) .rank-num { color:#ff7a45; font-size:20px; }
+        .rank-video-item:nth-child(3) .rank-num { color:#ffa940; font-size:19px; }
+        .rank-video-item .rank-thumb {
+            width:120px; height:74px; border-radius:var(--radius-sm);
+            flex-shrink:0; overflow:hidden; position:relative;
+            background:#e0e0e0;
+        }
+        .rank-video-item .rank-thumb img {
+            width:100%; height:100%; object-fit:cover; display:block;
+        }
+        .rank-video-item .rank-thumb .play-overlay {
+            position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+            background:rgba(0,0,0,0.15); opacity:0; transition:opacity 0.2s;
+        }
+        .rank-video-item:active .rank-thumb .play-overlay { opacity:1; }
+        .rank-video-item .rank-thumb .play-overlay span {
+            font-size:26px; color:rgba(255,255,255,0.9);
+            text-shadow:0 0 8px rgba(0,0,0,0.4);
+        }
+        .rank-video-item .rank-thumb .duration { position:absolute; bottom:3px; right:3px; background:rgba(0,0,0,0.7); color:#fff; font-size:10px; padding:1px 5px; border-radius:2px; }
+        .rank-video-item .rank-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+        .rank-video-item .rank-info .rtitle { font-size:14px; font-weight:500; color:var(--bili-text); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .rank-video-item .rank-info .rmeta { font-size:12px; color:var(--bili-text-secondary); }
+
+        .back-to-top {
+            position:absolute; bottom:72px; right:16px; width:40px; height:40px;
+            border-radius:50%; background:var(--bili-white); border:none;
+            box-shadow:0 2px 12px rgba(0,0,0,0.12); cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            z-index:40; opacity:0.85; pointer-events:auto;
+        }
+        .back-to-top::before {
+            content:''; display:block; width:10px; height:10px;
+            border-left:2px solid #333; border-top:2px solid #333;
+            transform:translateY(2px) rotate(45deg);
+        }
+        .back-to-top:active { background:var(--bili-bg); }
+
+        .bottom-nav { display:flex; height:var(--bottom-nav-h); background:var(--bili-white); border-top:1px solid var(--bili-border); flex-shrink:0; }
+        .bottom-nav .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer; color:var(--bili-text-secondary); font-size:11px; text-decoration:none; transition:color 0.2s; }
+        .bottom-nav .nav-item:active { background:var(--bili-bg); }
+        .bottom-nav .nav-item.active { color:var(--bili-pink); font-weight:600; }
+        .bottom-nav .nav-item .nav-icon { font-size:22px; line-height:1; }
+
+        /* ========== 视频详情页 (App风格推入动画) ========== */
+        .video-detail-page {
+            position:absolute; inset:0; z-index:50;
+            background:var(--bili-white);
+            display:flex; flex-direction:column;
+            transform:translateX(100%);
+            transition:transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+            will-change:transform;
+        }
+        .video-detail-page.open { transform:translateX(0); }
+
+        /* 详情页导航栏 */
+        .vd-header {
+            display:flex; align-items:center; height:48px; padding:0 4px;
+            background:var(--bili-white); flex-shrink:0;
+            border-bottom:1px solid transparent;
+            transition:border-color 0.2s;
+        }
+        .vd-header.scrolled { border-bottom-color:var(--bili-border); }
+        .vd-header .vd-back {
+            width:40px; height:40px; display:flex; align-items:center; justify-content:center;
+            cursor:pointer; border:none; background:none; flex-shrink:0;
+        }
+        .vd-header .vd-back::before {
+            content:''; display:block; width:10px; height:10px;
+            border-left:2px solid var(--bili-text); border-bottom:2px solid var(--bili-text);
+            transform:translateX(2px) rotate(45deg);
+        }
+        .vd-header .vd-back:active { opacity:0.5; }
+        .vd-header .vd-title {
+            flex:1; font-size:15px; font-weight:600; color:var(--bili-text);
+            overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:12px;
+        }
+
+        /* 详情页滚动区域 */
+        .vd-scroll {
+            flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
+        }
+        .vd-scroll::-webkit-scrollbar { display:none; }
+
+        /* 播放器区域 16:9 */
+        .vd-player-wrap {
+            position:relative; width:100%; padding-top:56.25%; background:#000;
+        }
+        .vd-player-wrap iframe {
+            position:absolute; inset:0; width:100%; height:100%; border:none;
+        }
+        /* 封面占位（iframe加载前展示） */
+        .vd-player-poster {
+            position:absolute; inset:0; width:100%; height:100%;
+            object-fit:cover; z-index:1; pointer-events:none;
+            transition:opacity 0.4s;
+        }
+        .vd-player-wrap.playing .vd-player-poster { opacity:0; }
+
+        /* 视频信息区 */
+        .vd-info { padding:14px 16px; }
+
+        .vd-info .vd-title-main {
+            font-size:16px; font-weight:600; color:var(--bili-text);
+            line-height:1.5; margin-bottom:10px;
+            display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+        }
+
+        /* 数据行：播放·弹幕·时长 */
+        .vd-stats {
+            display:flex; gap:16px; font-size:12px; color:var(--bili-text-secondary);
+            margin-bottom:14px; flex-wrap:wrap;
+        }
+        .vd-stats span { white-space:nowrap; }
+
+        /* 作者卡片 */
+        .vd-author-card {
+            display:flex; align-items:center; gap:10px;
+            padding:12px 0; border-top:1px solid var(--bili-bg-dark);
+            border-bottom:1px solid var(--bili-bg-dark);
+            margin-bottom:12px;
+        }
+        .vd-author-card .vd-avatar {
+            width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg, var(--bili-pink), var(--bili-blue));
+            flex-shrink:0; display:flex; align-items:center; justify-content:center;
+            color:#fff; font-size:14px; font-weight:600;
+        }
+        .vd-author-card .vd-author-name { flex:1; font-size:14px; font-weight:500; color:var(--bili-text); }
+        .vd-author-card .vd-follow-btn {
+            padding:6px 16px; border-radius:16px; border:1px solid var(--bili-pink);
+            background:var(--bili-white); color:var(--bili-pink); font-size:13px;
+            cursor:pointer; transition:all 0.2s; white-space:nowrap; font-weight:500;
+        }
+        .vd-author-card .vd-follow-btn:active { background:var(--bili-pink); color:#fff; }
+        .vd-author-card .vd-follow-btn.followed { background:var(--bili-text-muted); color:#fff; border-color:var(--bili-text-muted); }
+
+        /* 互动按钮行：点赞 投币 收藏 分享 */
+        .vd-actions {
+            display:flex; justify-content:space-around; padding:10px 0 14px;
+            border-bottom:1px solid var(--bili-bg-dark); margin-bottom:12px;
+        }
+        .vd-actions .vd-act {
+            display:flex; flex-direction:column; align-items:center; gap:4px;
+            cursor:pointer; background:none; border:none; padding:6px 12px;
+            font-size:11px; color:var(--bili-text-secondary); transition:color 0.2s;
+            -webkit-tap-highlight-color:transparent;
+        }
+        .vd-actions .vd-act .vd-act-icon { width:24px; height:24px; display:flex; align-items:center; justify-content:center; transition:transform 0.2s; }
+        .vd-actions .vd-act .vd-act-icon svg { width:22px; height:22px; display:block; }
+        .vd-actions .vd-act:active .vd-act-icon { transform:scale(1.2); }
+        .vd-actions .vd-act.liked { color:var(--bili-pink); }
+        .vd-actions .vd-act.coined { color:#ffa940; }
+        .vd-actions .vd-act.faved { color:#ffc53d; }
+        .vd-share-sheet .vd-share-icon svg { width:26px; height:26px; display:block; }
+
+        /* 简介区 */
+        .vd-desc {
+            font-size:13px; color:var(--bili-text-secondary); line-height:1.7;
+            margin-bottom:16px;
+        }
+        .vd-desc .vd-desc-tag {
+            display:inline-block; background:var(--bili-bg-dark); color:var(--bili-blue);
+            font-size:11px; padding:2px 8px; border-radius:10px; margin-right:6px; margin-bottom:4px;
+        }
+
+        /* 相关推荐 */
+        .vd-related { padding:0 16px 24px; }
+        .vd-related .vd-related-title {
+            font-size:15px; font-weight:600; color:var(--bili-text); margin-bottom:12px;
+        }
+        .vd-related .vd-related-item {
+            display:flex; gap:10px; padding:10px 0;
+            border-bottom:1px solid var(--bili-bg-dark); cursor:pointer;
+        }
+        .vd-related .vd-related-item:active { background:#fafafa; }
+        .vd-related .vd-related-thumb {
+            width:112px; height:70px; border-radius:var(--radius-sm);
+            flex-shrink:0; object-fit:cover; background:#e0e0e0;
+        }
+        .vd-related .vd-related-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+        .vd-related .vd-related-info .rtitle { font-size:13px; font-weight:500; color:var(--bili-text); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .vd-related .vd-related-info .rmeta { font-size:11px; color:var(--bili-text-secondary); }
+
+        /* 分享浮层 */
+        .vd-share-sheet {
+            position:absolute; bottom:0; left:0; right:0; z-index:60;
+            background:var(--bili-white); border-radius:16px 16px 0 0;
+            padding:20px 16px calc(20px + env(safe-area-inset-bottom, 8px));
+            box-shadow:0 -4px 20px rgba(0,0,0,0.12);
+            transform:translateY(100%); transition:transform 0.3s cubic-bezier(0.22,0.61,0.36,1);
+        }
+        .vd-share-sheet.open { transform:translateY(0); }
+        .vd-share-sheet .vd-share-title { font-size:15px; font-weight:600; text-align:center; margin-bottom:16px; color:var(--bili-text); }
+        .vd-share-sheet .vd-share-row { display:flex; justify-content:space-around; }
+        .vd-share-sheet .vd-share-item {
+            display:flex; flex-direction:column; align-items:center; gap:8px;
+            cursor:pointer; background:none; border:none; font-size:12px; color:var(--bili-text-secondary);
+        }
+        .vd-share-sheet .vd-share-item .vd-share-icon {
+            width:48px; height:48px; border-radius:50%; display:flex;
+            align-items:center; justify-content:center; font-size:24px;
+            background:var(--bili-bg);
+        }
+        .vd-share-sheet .vd-share-cancel {
+            display:block; width:100%; margin-top:16px; padding:12px;
+            border:none; background:var(--bili-bg); border-radius:24px;
+            font-size:14px; color:var(--bili-text); cursor:pointer; font-weight:500;
+        }
+        .vd-share-sheet .vd-share-cancel:active { background:var(--bili-border); }
+
+        /* 遮罩 */
+        .vd-mask {
+            position:absolute; inset:0; z-index:55; background:rgba(0,0,0,0.4);
+            opacity:0; pointer-events:none; transition:opacity 0.3s;
+        }
+        .vd-mask.show { opacity:1; pointer-events:auto; }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="toast" id="toast"></div>
+
+        <!-- ========== 列表页 ========== -->
+        <div class="page-content">
+            <div class="page-header"><span class="header-title">热门</span></div>
+            <div class="trending-tabs" id="trendingTabs">
+                <span class="ttab active" data-tab="hot">热门视频</span>
+                <span class="ttab" data-tab="weekly">每周必看</span>
+                <span class="ttab" data-tab="rank">排行榜</span>
+            </div>
+            <div class="rank-video-list" id="rankVideoList"></div>
+        </div>
+        <button class="back-to-top" id="backToTop" title="回到顶部"></button>
+        <nav class="bottom-nav">
+            <a class="nav-item" href="bilibili-login-home.html"><span class="nav-icon">🏠</span><span>首页</span></a>
+            <a class="nav-item" href="bilibili-search.html"><span class="nav-icon">🔍</span><span>搜索</span></a>
+            <span class="nav-item active"><span class="nav-icon">🔥</span><span>热门</span></span>
+            <a class="nav-item" href="bilibili-messages.html"><span class="nav-icon">💬</span><span>消息</span></a>
+            <a class="nav-item" href="bilibili-mine.html"><span class="nav-icon">👤</span><span>我的</span></a>
+        </nav>
+
+        <!-- ========== 视频详情页 (App推入动画) ========== -->
+        <div class="video-detail-page" id="videoDetailPage">
+            <div class="vd-header" id="vdHeader">
+                <button class="vd-back" id="vdBack" title="返回"></button>
+                <span class="vd-title" id="vdTitle">视频详情</span>
+            </div>
+            <div class="vd-scroll" id="vdScroll">
+                <div class="vd-player-wrap" id="vdPlayerWrap">
+                    <img class="vd-player-poster" id="vdPoster" src="" alt="" referrerpolicy="no-referrer">
+                    <iframe id="vdPlayer" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                </div>
+                <div class="vd-info">
+                    <div class="vd-title-main" id="vdTitleMain"></div>
+                    <div class="vd-stats" id="vdStats"></div>
+                    <div class="vd-author-card">
+                        <div class="vd-avatar" id="vdAvatar"></div>
+                        <span class="vd-author-name" id="vdAuthorName"></span>
+                        <button class="vd-follow-btn" id="vdFollowBtn">+ 关注</button>
+                    </div>
+                    <div class="vd-actions">
+                        <button class="vd-act" id="vdLike" data-action="like">
+                            <span class="vd-act-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a4 4 0 0 0-4-4L7 12v10h11.3a2 2 0 0 0 2-1.7l1.3-8.6a2 2 0 0 0-2-2.3H14Z"/><path d="M7 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3"/></svg></span><span>点赞</span>
+                        </button>
+                        <button class="vd-act" id="vdCoin" data-action="coin">
+                            <span class="vd-act-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 9.5h7M8.5 12.5h7M10.5 14.5v2a1.5 1.5 0 0 0 3 0v-2"/></svg></span><span>投币</span>
+                        </button>
+                        <button class="vd-act" id="vdFav"  data-action="fav">
+                            <span class="vd-act-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></span><span>收藏</span>
+                        </button>
+                        <button class="vd-act" id="vdShare" data-action="share">
+                            <span class="vd-act-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span><span>分享</span>
+                        </button>
+                    </div>
+                    <div class="vd-desc" id="vdDesc"></div>
+                </div>
+                <div class="vd-related" id="vdRelated"></div>
+            </div>
+        </div>
+
+        <!-- 分享浮层 -->
+        <div class="vd-mask" id="vdMask"></div>
+        <div class="vd-share-sheet" id="vdShareSheet">
+            <div class="vd-share-title">分享到</div>
+            <div class="vd-share-row">
+                <button class="vd-share-item" data-platform="wechat">
+                    <span class="vd-share-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="10" x2="9.01" y2="10"/><line x1="15" y1="10" x2="15.01" y2="10"/></svg></span>微信
+                </button>
+                <button class="vd-share-item" data-platform="weibo">
+                    <span class="vd-share-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="12" r="7"/><path d="M8 12a7 7 0 0 0 8.1 6.9"/><circle cx="18" cy="8" r="5"/><path d="M15.6 9.2a5.01 5.01 0 0 0 2.8 2.8"/></svg></span>微博
+                </button>
+                <button class="vd-share-item" data-platform="qq">
+                    <span class="vd-share-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><circle cx="18" cy="4" r="3"/></svg></span>QQ
+                </button>
+                <button class="vd-share-item" data-platform="link">
+                    <span class="vd-share-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>复制链接
+                </button>
+            </div>
+            <button class="vd-share-cancel" id="vdShareCancel">取消</button>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            const $=s=>document.querySelector(s); const $$=s=>document.querySelectorAll(s);
+            const toast=$('#toast'); let toastTimer;
+            window.showToast=function(msg,type=''){
+                clearTimeout(toastTimer); toast.textContent=msg;
+                toast.className='toast '+type+' show';
+                toastTimer=setTimeout(()=>toast.classList.remove('show'),2200);
+            };
+
+            const hotVideos=[
+                {title:'《绝区零》维琳娜角色PV | 拟剧论',author:'绝区零',duration:'3:28',views:'32.2万',danmaku:'2.1千',thumb:'https://i0.hdslb.com/bfs/archive/eb6d362a0b2b68ee2ea6a04110dca848b80c5258.jpg',bvid:'BV1mrjN6qE4C',desc:'全新S级代理人「维琳娜」登场！',tags:['绝区零','角色PV','维琳娜']},
+                {title:'日本烤羊自助！来自蒙古可汗，到底好吃吗',author:'平平出击',duration:'11:03',views:'14.9万',danmaku:'329',thumb:'https://i2.hdslb.com/bfs/archive/e158a84e40df88d6c378d1f13a25c6bc0d9ef12a.jpg',bvid:'BV1U4jg6pEZS',desc:'在日本吃蒙古烤羊自助，体验异国风情美食。',tags:['美食','探店','日本']},
+                {title:'《盛世天下》女帝篇，权力感情我全都要',author:'与山0v0',duration:'3:50:39',views:'9.2万',danmaku:'932',thumb:'https://i0.hdslb.com/bfs/archive/3ed66ca992ca029cc14d16524da84be109f67fc4.jpg',bvid:'BV1JvjP6XEHA',desc:'沉浸式互动影游《盛世天下》女帝篇完整实况。',tags:['互动影游','盛世天下','女帝']},
+                {title:'挑衅观众、忘掉初心、看到力竭，我不知道这些综艺到底是怎么了？',author:'话很多的小姐姐们',duration:'17:18',views:'13.4万',danmaku:'1.3千',thumb:'https://i1.hdslb.com/bfs/archive/364ef2f044b1bc583656adf17e26137ea0374db2.jpg',bvid:'BV1Y2J36uEuS',desc:'聊聊最近那些让人看累了的综艺节目。',tags:['综艺','吐槽','娱乐']},
+                {title:'【无畏契约伦敦大师赛】6月15日 EDG vs XLG',author:'无畏契约赛事',duration:'3:16:45',views:'66.9万',danmaku:'3.1千',thumb:'https://i1.hdslb.com/bfs/archive/8e22dcb63cceb32e798a53601b5345ae17e3536d.jpg',bvid:'BV1KwjN6NEmy',desc:'2026无畏契约伦敦大师赛精彩对决。',tags:['无畏契约','电竞','大师赛']},
+                {title:'我们做了个不一样的拐杖...',author:'老师好我叫何同学',duration:'7:00',views:'125.7万',danmaku:'1.8千',thumb:'https://i1.hdslb.com/bfs/archive/eba34b3f270343f2e9d00cfe39017bc85914227f.jpg',bvid:'BV17TEC6AE3Z',desc:'何同学最新创意发明，重新定义拐杖。',tags:['何同学','创意','发明']},
+                {title:'和阎鹤祥在甘肃武威，放最野的羊，吃最夯的肉',author:'食贫道',duration:'52:07',views:'86.5万',danmaku:'4.8千',thumb:'https://i1.hdslb.com/bfs/archive/eea97a1bfd30701c84e709b53644e243f3e399c8.jpg',bvid:'BV1GWJg6KECu',desc:'食贫道甘肃武威之旅，感受西北美食的魅力。',tags:['美食','甘肃','食贫道']},
+                {title:'《安宁大厦生存守则》第十集',author:'Fel探险记',duration:'5:49',views:'77.0万',danmaku:'826',thumb:'https://i2.hdslb.com/bfs/archive/40f87281a0032e4846d825714689cbc0e1fc8771.jpg',bvid:'BV1GgJV6kEWd',desc:'安宁大厦的恐怖故事还在继续……',tags:['恐怖','短剧','悬疑']},
+                {title:'【影Sir】生死对赌！富豪壕掷1000亿，设赌命游戏招募继承人，智斗漫改剧集《零：一获千金游戏》',author:'我是影Sir',duration:'17:05',views:'24.5万',danmaku:'808',thumb:'https://i2.hdslb.com/bfs/archive/0a439b319c602673a38abe37d5e0e39252cb5109.jpg',bvid:'BV1jbEd6iEY7',desc:'带你一口气看完这部高智商漫改剧。',tags:['影Sir','漫改','解说']},
+                {title:'推理神剧！全网爆红！耗时一个月，爆肝60000字！一口气看完《猫头鹰谋杀案》',author:'谁是阿WAI',duration:'2:18:32',views:'33.2万',danmaku:'377',thumb:'https://i2.hdslb.com/bfs/archive/ac0565e10f1d661926d5ef0172e7e337d2b90dfd.jpg',bvid:'BV1cNVU63Ep9',desc:'耗时一个月爆肝6万字，一口气看完这部推理神剧。',tags:['推理','解说','悬疑']},
+            ];
+            const weeklyVideos=[
+                {title:'《归唐》19分钟完整实机演示',author:'归唐',duration:'19:27',views:'1092.8万',danmaku:'2.6万',thumb:'https://i1.hdslb.com/bfs/archive/73972f02b3d2a52c97a1ec81e53403fef6160006.jpg',bvid:'BV1Uj7k6VEPU',desc:'国产单机大作《归唐》19分钟完整实机演示。',tags:['归唐','单机','实机演示']},
+                {title:'人，握爪后就不要放开咯！——《伊莫》握爪测试招募开启',author:'伊莫',duration:'1:59',views:'533.5万',danmaku:'806',thumb:'https://i0.hdslb.com/bfs/archive/06bcb84e42974283a3ade3bf6fbee2302b4b4d96.jpg',bvid:'BV1CQ7o61ERo',desc:'治愈系游戏《伊莫》握爪测试招募开启！',tags:['伊莫','治愈','独立游戏']},
+                {title:'菲比：就你们寝室最吵！！',author:'Lm海洋',duration:'4:22',views:'205.2万',danmaku:'1.1千',thumb:'https://i1.hdslb.com/bfs/archive/348cd3608f962369b093721ee90e2515a127a833.jpg',bvid:'BV1xR7S6hEkB',desc:'原创动画短片，寝室日常爆笑来袭。',tags:['动画','原创','搞笑']},
+                {title:'Blender原创动画 |工程展示|Lan library',author:'Lan_er2',duration:'4:41',views:'237.9万',danmaku:'696',thumb:'https://i1.hdslb.com/bfs/archive/e5fa56ef7c04180134210420e575b9913adab385.jpg',bvid:'BV1wEEg62EDP',desc:'Blender原创3D动画工程展示，细节拉满。',tags:['Blender','3D','动画']},
+                {title:'我读了你们的评论 把阎王召唤出来了T_T',author:'汤木檀泽',duration:'15:59',views:'253.0万',danmaku:'1.8千',thumb:'https://i1.hdslb.com/bfs/archive/0b6c7ccb214b6211a4cf9a8741eb473536e42587.jpg',bvid:'BV1JKEw6QEw9',desc:'读了粉丝评论后，不小心召唤出了阎王……',tags:['搞笑','互动','粉丝']},
+                {title:'当我把床改成了一台赛车模拟器...',author:'小狮日记',duration:'5:23',views:'563.4万',danmaku:'1.6千',thumb:'https://i0.hdslb.com/bfs/archive/f20b14f142bb84ca7992c88650351d9f817175df.jpg',bvid:'BV1tpEn6XE8N',desc:'硬核改造！把普通床变成沉浸式赛车模拟器。',tags:['硬核','改造','赛车']},
+                {title:'世界杯期间不抓移民？那这世界杯不是白办了吗',author:'麻薯波比呀',duration:'16:35',views:'277.4万',danmaku:'9.4千',thumb:'https://i2.hdslb.com/bfs/archive/91940674117acf43b95f7a6e2e7ab686470cc3ea.jpg',bvid:'BV15d7D6UE4i',desc:'2026世界杯相关时事评论。',tags:['世界杯','时事','评论']},
+                {title:'在AI里抛硬币，概率是50%吗？',author:'影视飓风',duration:'10:17',views:'100.0万',danmaku:'1.2千',thumb:'https://i1.hdslb.com/bfs/archive/ba06201e7786575aaf3b77304c7f74e9c958eb05.jpg',bvid:'BV1Wzjg65EM6',desc:'在AI模型中抛硬币，概率真的是50%吗？',tags:['AI','概率','科普']},
+                {title:'我的世界杯主题曲！IShowSpeed - World Cup (Champions)',author:'ishowspeedsui',duration:'4:59',views:'695.6万',danmaku:'3.9千',thumb:'https://i2.hdslb.com/bfs/archive/2807f6a9b9342740dfa8764e7bcc6e231196c94f.jpg',bvid:'BV1jwV663EjR',desc:'IShowSpeed 2026世界杯主题曲MV。',tags:['世界杯','音乐','MV']},
+                {title:'《崩坏：星穹铁道》千冶•刃角色PV——「灭度」',author:'崩坏星穹铁道',duration:'7:12',views:'307.2万',danmaku:'2.8万',thumb:'https://i2.hdslb.com/bfs/archive/d47343df294c1ba36c3329bbe3d1dd954aff0de3.jpg',bvid:'BV1PnV46DEP4',desc:'全新五星角色「千冶•刃」角色PV公开。',tags:['星穹铁道','角色PV','千冶']},
+            ];
+            const rankVideos=[
+                {title:'峰峦叠嶂间，此城何处寻？',author:'鸣潮',duration:'7:57',views:'274.8万',danmaku:'1.2万',thumb:'https://i2.hdslb.com/bfs/archive/0dd7257472d03c50150cd38ff7efb425c8cfd40a.jpg',bvid:'BV1QNJu6bEts',desc:'《鸣潮》新版本剧情PV。',tags:['鸣潮','剧情','PV']},
+                {title:'中国的危与机？中美俄欧中东，AI美债美元，混乱世界中|正在发生 ep1 翟东升',author:'王骁Albert',duration:'2:18:15',views:'76.8万',danmaku:'1.8万',thumb:'https://i2.hdslb.com/bfs/archive/8fdde637aaee057b244a01cd6931a1b0c253714f.jpg',bvid:'BV1UFJN6jEZz',desc:'深度解读当前国际局势与中国面临的挑战。',tags:['国际','政治','深度']},
+                {title:'花30天用巧克力手搓《清明上河图》',author:'范苏木',duration:'5:18',views:'707.7万',danmaku:'2.1万',thumb:'https://i1.hdslb.com/bfs/archive/1e30828ba6af97fb712de0461bc920f3fe3346be.jpg',bvid:'BV16YGC6XEco',desc:'用巧克力复刻清明上河图，30天匠心之作。',tags:['手工','巧克力','艺术']},
+                {title:'全世界笑点下降1000倍而我不变',author:'逗比的雀巢',duration:'8:42',views:'1581.7万',danmaku:'3.0万',thumb:'https://i1.hdslb.com/bfs/archive/534373c87b367e799685021bc35be620b5e9f1f4.jpg',bvid:'BV1K3Gz6pEoo',desc:'当全世界笑点下降1000倍，只有你保持不变……',tags:['搞笑','创意','短剧']},
+                {title:'《绝区零》星徽比利EP | Billy Mode',author:'绝区零',duration:'12:57',views:'323.4万',danmaku:'1.6万',thumb:'https://i2.hdslb.com/bfs/archive/f75ecc231c8aaf6b0a3588621c13d73c2462ad74.jpg',bvid:'BV16xVw6gEgu',desc:'星徽比利角色EP「Billy Mode」正式公开。',tags:['绝区零','EP','比利']},
+                {title:'姐要往你眼里撒点灰',author:'Blood_Raven',duration:'2:20',views:'170.9万',danmaku:'759',thumb:'https://i2.hdslb.com/bfs/archive/c4824ff1cfc43d11172e32395f6bf532dae48bf7.jpg',bvid:'BV1z19mBvE6k',desc:'原创动画短片，风格独特。',tags:['动画','原创','短片']},
+                {title:'《赛博朋克 2077》PS5 Pro更新｜现已上线！',author:'CD_PROJEKT',duration:'1:11',views:'11.2万',danmaku:'45',thumb:'https://i2.hdslb.com/bfs/archive/33f5d4450215b154db72c892b11b6fa5e2b51b6e.jpg',bvid:'BV1f2D7BrEJj',desc:'赛博朋克2077 PS5 Pro增强补丁现已上线。',tags:['赛博朋克','PS5','更新']},
+                {title:'合作遗迹探险游戏《吉时已到》首支预告片｜上海烛龙',author:'吉时已到',duration:'3:44',views:'396.8万',danmaku:'1.1万',thumb:'https://i1.hdslb.com/bfs/archive/654ee653dddcd02e87d8d84cf134f1613409ea57.jpg',bvid:'BV1z8o5BEEo9',desc:'上海烛龙新作《吉时已到》首支预告。',tags:['吉时已到','上海烛龙','预告']},
+                {title:'上海烛龙单机新作 |《古剑》首支预告片',author:'古剑',duration:'6:05',views:'1321.2万',danmaku:'7.4万',thumb:'https://i0.hdslb.com/bfs/archive/de225dd0f2574979924a649139c6403c818065ae.jpg',bvid:'BV1WgYYzhEKw',desc:'上海烛龙单机新作《古剑》首支预告公开！',tags:['古剑','上海烛龙','单机']},
+                {title:'测试招募开启！《遗忘之海》剧情概念PV 「余烬」',author:'遗忘之海',duration:'2:25',views:'677.3万',danmaku:'3.1千',thumb:'https://i1.hdslb.com/bfs/archive/aecfc194245a6b746b7770a94bb44eeb5634c648.jpg',bvid:'BV17Y9UBYEPd',desc:'遗忘之海测试招募开启，全新剧情概念PV。',tags:['遗忘之海','PV','测试招募']},
+            ];
+
+            function getVideoLink(v){return v.link||'https://www.bilibili.com/video/'+v.bvid;}
+
+            // ========== 构建列表项 ==========
+            function buildVideoItemHTML(v, i){
+                return '<div class="rank-video-item" data-bvid="'+v.bvid+'" data-index="'+i+'">'
+                    +'<span class="rank-num">'+(i+1)+'</span>'
+                    +'<div class="rank-thumb">'
+                        +'<img src="'+v.thumb+'" alt="'+v.title+'" data-bvid="'+v.bvid+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.opacity=0;this.parentElement.style.background=\'linear-gradient(135deg,#667eea,#764ba2)\';">'
+                        +'<div class="play-overlay"><span>▶</span></div>'
+                        +'<span class="duration">'+v.duration+'</span>'
+                    +'</div>'
+                    +'<div class="rank-info">'
+                        +'<div class="rtitle">'+v.title+'</div>'
+                        +'<div class="rmeta">👤 '+v.author+'  ·  ▶ '+v.views+'  ·  💬 '+v.danmaku+'</div>'
+                    +'</div>'
+                +'</div>';
+            }
+
+            function renderRanked(videos){
+                var list=$('#rankVideoList'); if(!list)return;
+                var data=videos||hotVideos;
+                var ranked=[].concat(data).sort(function(){return Math.random()-0.5}).slice(0,10);
+                list.innerHTML=ranked.map(function(v,i){ return buildVideoItemHTML(v,i); }).join('');
+            }
+
+            // ========== Tab 切换 ==========
+            var tabVideos={hot:hotVideos,weekly:weeklyVideos,rank:rankVideos};
+            var currentTab='hot';
+            $('#trendingTabs').addEventListener('click',function(e){
+                var tab=e.target.closest('.ttab'); if(!tab)return;
+                var $tabs=$$('#trendingTabs .ttab');
+                for(var i=0;i<$tabs.length;i++) $tabs[i].classList.remove('active');
+                tab.classList.add('active');
+                var key=tab.getAttribute('data-tab');
+                currentTab=key;
+                showToast('已切换到：'+tab.textContent);
+                renderRanked(tabVideos[key]);
+            });
+
+            // ========== 列表点击 → 打开视频详情 ==========
+            $('#rankVideoList').addEventListener('click',function(e){
+                var item=e.target.closest('.rank-video-item'); if(!item)return;
+                var bvid=item.getAttribute('data-bvid');
+                // 从当前tab数据中找到视频
+                var videos=tabVideos[currentTab]||hotVideos;
+                var video=null;
+                for(var i=0;i<videos.length;i++){
+                    if(videos[i].bvid===bvid){ video=videos[i]; break; }
+                }
+                if(video) openVideoDetail(video);
+            });
+
+            // ========== 视频详情页逻辑 ==========
+            var vdPage=$('#videoDetailPage');
+            var vdScroll=$('#vdScroll');
+            var vdHeader=$('#vdHeader');
+            var vdPlayerWrap=$('#vdPlayerWrap');
+            var currentVideo=null;
+            var isDetailOpen=false;
+
+            function openVideoDetail(video){
+                currentVideo=video;
+                isDetailOpen=true;
+
+                // 填充数据
+                $('#vdTitle').textContent=video.title;
+                $('#vdTitleMain').textContent=video.title;
+                $('#vdAuthorName').textContent=video.author;
+                $('#vdAvatar').textContent=video.author.charAt(0);
+                $('#vdStats').innerHTML='<span>▶ '+video.views+'</span><span>💬 '+video.danmaku+'</span><span>⏱ '+video.duration+'</span>';
+                $('#vdDesc').innerHTML=(video.tags||[]).map(function(t){return '<span class="vd-desc-tag">#'+t+'</span>';}).join('')
+                    +'<p style="margin-top:8px">'+(video.desc||'暂无简介')+'</p>';
+
+                // 封面图
+                $('#vdPoster').src=video.thumb;
+                $('#vdPlayerWrap').classList.remove('playing');
+
+                // 播放器iframe — 延迟加载（先展示封面，体验更接近App）
+                var playerUrl='https://player.bilibili.com/player.html?bvid='+video.bvid+'&page=1&high_quality=1&autoplay=0';
+                $('#vdPlayer').src=playerUrl;
+
+                // 重置互动状态
+                $('#vdLike').classList.remove('liked');
+                $('#vdCoin').classList.remove('coined');
+                $('#vdFav').classList.remove('faved');
+                $('#vdFollowBtn').classList.remove('followed');
+                $('#vdFollowBtn').textContent='+ 关注';
+
+                // 加载相关推荐（同一tab下其他视频）
+                renderRelated(video);
+
+                // 推入动画
+                vdPage.classList.add('open');
+                vdScroll.scrollTop=0;
+                vdHeader.classList.remove('scrolled');
+            }
+
+            function closeVideoDetail(){
+                isDetailOpen=false;
+                vdPage.classList.remove('open');
+                // 暂停播放器（置空src）
+                setTimeout(function(){
+                    if(!isDetailOpen){ $('#vdPlayer').src=''; $('#vdPlayerWrap').classList.remove('playing'); }
+                },350);
+            }
+
+            // 返回按钮
+            $('#vdBack').addEventListener('click',function(){ closeVideoDetail(); });
+
+            // 滚动时头部加底边框
+            vdScroll.addEventListener('scroll',function(){
+                if(vdScroll.scrollTop>10){ vdHeader.classList.add('scrolled'); }
+                else { vdHeader.classList.remove('scrolled'); }
+            });
+
+            // iframe加载完成 → 隐藏封面
+            $('#vdPlayer').addEventListener('load',function(){
+                vdPlayerWrap.classList.add('playing');
+            });
+
+            // ========== 互动按钮 ==========
+            // 关注
+            $('#vdFollowBtn').addEventListener('click',function(){
+                var btn=this;
+                if(btn.classList.contains('followed')){
+                    btn.classList.remove('followed'); btn.textContent='+ 关注';
+                    showToast('已取消关注','');
+                }else{
+                    btn.classList.add('followed'); btn.textContent='✓ 已关注';
+                    showToast('关注成功','success');
+                }
+            });
+
+            // 点赞
+            $('#vdLike').addEventListener('click',function(){
+                this.classList.toggle('liked');
+                showToast(this.classList.contains('liked')?'已点赞 👍':'已取消点赞','');
+            });
+
+            // 投币
+            $('#vdCoin').addEventListener('click',function(){
+                if(!this.classList.contains('coined')){
+                    this.classList.add('coined');
+                    showToast('已投币 🪙','success');
+                }else{
+                    showToast('今日已投过币啦','error');
+                }
+            });
+
+            // 收藏
+            $('#vdFav').addEventListener('click',function(){
+                this.classList.toggle('faved');
+                showToast(this.classList.contains('faved')?'已收藏 ⭐':'已取消收藏','');
+            });
+
+            // 分享 → 弹出分享浮层
+            $('#vdShare').addEventListener('click',function(){ openShareSheet(); });
+            $('#vdMask').addEventListener('click',function(){ closeShareSheet(); });
+            $('#vdShareCancel').addEventListener('click',function(){ closeShareSheet(); });
+
+            function openShareSheet(){
+                $('#vdMask').classList.add('show');
+                $('#vdShareSheet').classList.add('open');
+            }
+            function closeShareSheet(){
+                $('#vdMask').classList.remove('show');
+                $('#vdShareSheet').classList.remove('open');
+            }
+
+            // 分享渠道点击
+            $$('.vd-share-item').forEach(function(item){
+                item.addEventListener('click',function(){
+                    var platform=this.getAttribute('data-platform');
+                    var link=currentVideo?getVideoLink(currentVideo):'';
+                    if(platform==='link'){
+                        // 复制链接
+                        if(navigator.clipboard){
+                            navigator.clipboard.writeText(link).then(function(){
+                                showToast('链接已复制 📋','success');
+                            });
+                        }else{
+                            showToast('链接：'+link,'');
+                        }
+                    }else{
+                        showToast('已跳转到'+this.textContent.trim()+'分享','success');
+                    }
+                    closeShareSheet();
+                });
+            });
+
+            // ========== 相关推荐 ==========
+            function renderRelated(currentV){
+                var container=$('#vdRelated');
+                var videos=tabVideos[currentTab]||hotVideos;
+                // 排除当前视频，随机取4个
+                var related=videos.filter(function(v){return v.bvid!==currentV.bvid;});
+                related.sort(function(){return Math.random()-0.5;});
+                related=related.slice(0,4);
+
+                container.innerHTML='<div class="vd-related-title">相关推荐</div>'
+                    +related.map(function(v){
+                        return '<div class="vd-related-item" data-bvid="'+v.bvid+'">'
+                            +'<img class="vd-related-thumb" src="'+v.thumb+'" alt="'+v.title+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.opacity=0">'
+                            +'<div class="vd-related-info">'
+                                +'<div class="rtitle">'+v.title+'</div>'
+                                +'<div class="rmeta">👤 '+v.author+'  ·  ▶ '+v.views+'</div>'
+                            +'</div>'
+                        +'</div>';
+                    }).join('');
+
+                // 绑定推荐视频点击
+                container.querySelectorAll('.vd-related-item').forEach(function(item){
+                    item.addEventListener('click',function(){
+                        var bvid=item.getAttribute('data-bvid');
+                        var allVideos=tabVideos[currentTab]||hotVideos;
+                        var video=null;
+                        for(var i=0;i<allVideos.length;i++){
+                            if(allVideos[i].bvid===bvid){ video=allVideos[i]; break; }
+                        }
+                        if(video){
+                            // 先回到顶部，再切换视频
+                            vdScroll.scrollTo({top:0,behavior:'smooth'});
+                            setTimeout(function(){ openVideoDetail(video); },200);
+                        }
+                    });
+                });
+            }
+
+            renderRanked(hotVideos);
+
+            // 回到顶部按钮
+            $('#backToTop').addEventListener('click', function(){
+                document.querySelector('.page-content').scrollTo({top: 0, behavior: 'smooth'});
+            });
+
+            console.log('🔥 哔哩哔哩 - 热门 (App风格详情页)');
+        })();
+    </script>
+</body>
+</html>

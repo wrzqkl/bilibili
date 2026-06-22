@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>哔哩哔哩 (゜-゜)つロ 干杯~</title>
+    <style>
+        /* ============================================================
+           CSS VARIABLES — 哔哩哔哩 Design System
+           ============================================================ */
+        :root {
+            --bili-pink: #fb7299;
+            --bili-pink-hover: #fc8bab;
+            --bili-pink-light: #fff0f4;
+            --bili-blue: #00a1d6;
+            --bili-blue-light: #e6f7fc;
+            --bili-bg: #f4f5f7;
+            --bili-bg-dark: #f1f2f5;
+            --bili-white: #ffffff;
+            --bili-text: #18191c;
+            --bili-text-secondary: #9499a0;
+            --bili-text-muted: #c0c4cc;
+            --bili-border: #e3e5e7;
+            --bili-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            --bili-shadow-lg: 0 4px 16px rgba(0,0,0,0.1);
+            --radius: 8px;
+            --radius-sm: 6px;
+            --radius-lg: 12px;
+            --bottom-nav-h: 56px;
+            --header-h: 48px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+                "HarmonyOS Sans", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+            background: #e8eaed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* ============================================================
+           PHONE FRAME
+           ============================================================ */
+        .phone-frame {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 932px;
+            background: var(--bili-white);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 20px 60px rgba(0,0,0,0.15);
+            border-radius: 0;
+        }
+
+        @media (min-width: 431px) {
+            .phone-frame {
+                border-radius: 20px;
+                height: 92vh;
+            }
+        }
+
+        @media (max-width: 430px) {
+            .phone-frame {
+                max-height: 100vh;
+                max-width: 100%;
+            }
+        }
+
+        /* ============================================================
+           TOAST
+           ============================================================ */
+        .toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            background: #18191c;
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 9999;
+            pointer-events: none;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            white-space: nowrap;
+            max-width: 90vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { background: #52c41a; }
+        .toast.error { background: #ff4d4f; }
+
+        /* ============================================================
+           LOGIN PAGE (page-login)
+           ============================================================ */
+        #page-login {
+            position: absolute;
+            inset: 0;
+            z-index: 100;
+            background: var(--bili-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        #page-login.hide {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .bg-decor {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .bg-decor .circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.06;
+            animation: floatCircle 20s ease-in-out infinite;
+        }
+        .bg-decor .circle:nth-child(1) {
+            width: 500px; height: 500px;
+            background: var(--bili-pink);
+            top: -200px; left: -120px;
+        }
+        .bg-decor .circle:nth-child(2) {
+            width: 350px; height: 350px;
+            background: var(--bili-blue);
+            bottom: -130px; right: -80px;
+            animation-delay: -7s;
+        }
+        .bg-decor .circle:nth-child(3) {
+            width: 250px; height: 250px;
+            background: var(--bili-pink);
+            top: 45%; right: 8%;
+            animation-delay: -14s;
+        }
+        @keyframes floatCircle {
+            0%,100% { transform: translate(0,0) scale(1); }
+            25% { transform: translate(25px,-35px) scale(1.04); }
+            50% { transform: translate(-15px,-15px) scale(0.96); }
+            75% { transform: translate(-25px,25px) scale(1.02); }
+        }
+
+        .login-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 400px;
+            background: var(--bili-white);
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.07), 0 2px 8px rgba(0,0,0,0.03);
+            padding: 40px 32px 32px;
+            animation: slideUp 0.5s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .login-header .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--bili-pink);
+        }
+        .login-header .logo .icon-bili {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--bili-pink), #ff5e85);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; color: #fff;
+            box-shadow: 0 4px 12px rgba(251,114,153,0.4);
+        }
+        .login-header .subtitle {
+            margin-top: 6px;
+            font-size: 13px;
+            color: var(--bili-text-secondary);
+        }
+
+        /* tabs */
+        .tab-bar {
+            display: flex;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--bili-border);
+        }
+        .tab-bar .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--bili-text-secondary);
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: color 0.2s;
+            position: relative;
+            outline: none;
+        }
+        .tab-bar .tab.active { color: var(--bili-pink); }
+        .tab-bar .tab.active::after {
+            content: "";
+            position: absolute;
+            bottom: -2px; left: 50%;
+            transform: translateX(-50%);
+            width: 32px; height: 2px;
+            background: var(--bili-pink);
+            border-radius: 1px;
+        }
+
+        /* panels */
+        .panel { display: none; animation: fadeIn 0.25s ease; }
+        .panel.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-5px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* QR panel */
+        .qr-panel { text-align: center; padding: 8px 0 16px; }
+        .qr-box {
+            display: inline-block;
+            width: 160px; height: 160px;
+            background: var(--bili-bg);
+            border: 2px dashed var(--bili-border);
+            border-radius: var(--radius);
+            position: relative;
+            margin-bottom: 14px;
+        }
+        .qr-box .qr-placeholder {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            color: var(--bili-text-secondary);
+            font-size: 12px; gap: 6px;
+        }
+        .qr-box .qr-icon { font-size: 44px; opacity: 0.5; }
+        .qr-box canvas { border-radius: var(--radius); }
+        .qr-tip {
+            font-size: 12px;
+            color: var(--bili-text-secondary);
+            line-height: 1.6;
+        }
+        .qr-tip .app-link {
+            color: var(--bili-blue);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--bili-text);
+            margin-bottom: 5px;
+        }
+        .input-wrap { position: relative; }
+        .input-wrap input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            font-size: 14px;
+            color: var(--bili-text);
+            background: var(--bili-bg);
+            border: 1px solid transparent;
+            border-radius: var(--radius);
+            outline: none;
+            transition: all 0.2s;
+        }
+        .input-wrap input:focus {
+            background: var(--bili-white);
+            border-color: var(--bili-pink);
+            box-shadow: 0 0 0 3px rgba(251,114,153,0.07);
+        }
+        .input-wrap input::placeholder { color: #c0c4cc; }
+        .input-wrap .toggle-pwd {
+            position: absolute;
+            right: 12px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            color: var(--bili-text-secondary);
+            cursor: pointer; font-size: 18px;
+            padding: 4px; line-height: 1;
+        }
+        .form-extra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            font-size: 13px;
+        }
+        .form-extra .remember {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--bili-text-secondary);
+            cursor: pointer;
+        }
+        .form-extra .remember input { display: none; }
+        .form-extra .remember .check-box {
+            width: 16px; height: 16px;
+            border: 1.5px solid #c0c4cc;
+            border-radius: 3px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .form-extra .remember input:checked + .check-box {
+            background: var(--bili-pink);
+            border-color: var(--bili-pink);
+        }
+        .form-extra .remember input:checked + .check-box::after {
+            content: "✓";
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .form-extra .forgot {
+            color: var(--bili-text-secondary);
+            text-decoration: none;
+        }
+        .form-extra .forgot:hover { color: var(--bili-pink); }
+
+        .btn-login {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, var(--bili-pink), #ff5e85);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.25s;
+            box-shadow: 0 4px 14px rgba(251,114,153,0.35);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(251,114,153,0.45);
+        }
+        .btn-login:active { transform: translateY(0); }
+        .btn-login.loading { pointer-events: none; opacity: 0.75; }
+        .btn-login .spinner {
+            display: none;
+            width: 20px; height: 20px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            position: absolute;
+            top: 50%; left: 50%;
+            margin-left: -10px; margin-top: -10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .btn-login.loading .btn-text { opacity: 0; }
+        .btn-login.loading .spinner { display: block; }
+
+        .third-party {
+            margin-top: 24px;
+            text-align: center;
+        }
+        .third-party .divider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .third-party .divider::before,
+        .third-party .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--bili-border);
+        }
+        .third-party .divider span {
+            font-size: 12px;
+            color: var(--bili-text-secondary);
+            flex-shrink: 0;
+        }
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 22px;
+        }
+        .social-icons .social-btn {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--bili-border);
+            background: var(--bili-white);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: var(--bili-text-secondary);
+        }
+        .social-icons .social-btn:hover {
+            border-color: var(--bili-pink);
+            color: var(--bili-pink);
+            box-shadow: 0 2px 8px rgba(251,114,153,0.12);
+        }
+
+        .register-entry {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 13px;
+            color: var(--bili-text-secondary);
+        }
+        .register-entry a {
+            color: var(--bili-pink);
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 4px;
+        }
+
+        /* ============================================================
+           MAIN APP CONTAINER
+           ============================================================ */
+        .main-app {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            background: var(--bili-bg);
+            z-index: 50;
+        }
+        .main-app.show {
+            display: flex;
+            animation: appFadeIn 0.35s ease;
+        }
+        @keyframes appFadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ============================================================
+           PAGE CONTENT AREA
+           ============================================================ */
+        .page-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-overflow-scrolling: touch;
+        }
+        .page-content > .page {
+            display: none;
+            min-height: 100%;
+            animation: pageIn 0.28s ease;
+        }
+        .page-content > .page.active { display: block; }
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================================
+           BOTTOM NAVIGATION
+           ============================================================ */
+        .bottom-nav {
+            display: flex;
+            height: var(--bottom-nav-h);
+            background: var(--bili-white);
+            border-top: 1px solid var(--bili-border);
+            flex-shrink: 0;
+            padding-bottom: var(--safe-bottom);
+            z-index: 200;
+        }
+        .bottom-nav .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            cursor: pointer;
+            color: var(--bili-text-secondary);
+            transition: color 0.2s;
+            font-size: 11px;
+            position: relative;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bottom-nav .nav-item .nav-icon {
+            font-size: 22px;
+            line-height: 1;
+            transition: transform 0.2s;
+        }
+        .bottom-nav .nav-item:active .nav-icon {
+            transform: scale(0.88);
+        }
+        .bottom-nav .nav-item.active {
+            color: var(--bili-pink);
+            font-weight: 600;
+        }
+
+        /* ============================================================
+           COMMON COMPONENTS
+           ============================================================ */
+
+        /* Page Header */
+        .page-header {
+            background: var(--bili-white);
+            padding: 0 16px;
+            height: var(--header-h);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid transparent;
+        }
+        .page-header.scrolled { border-bottom-color: var(--bili-border); }
+        .page-header .header-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--bili-text);
+        }
+        .page-header .header-action {
+            font-size: 22px;
+            color: var(--bili-text-secondary);
+            cursor: pointer;
+            width: 36px; height: 36px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            transition: background 0.15s;
+        }
+        .page-header .header-action:active {
+            background: var(--bili-bg);
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-logo .mini-logo {
+            width: 28px; height: 28px;
+            background: linear-gradient(135deg, var(--bili-pink), #ff5e85);
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 14px; font-weight: 700;
+        }
+        .header-logo .header-title { font-size: 17px; }
+
+        /* Category chips */
+        .category-scroll {
+            background: var(--bili-white);
+            padding: 10px 0;
+            white-space: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid var(--bili-border);
+            scrollbar-width: none;
+        }
+        .category-scroll::-webkit-scrollbar { display: none; }
+        .category-scroll .chip {
+            flex-shrink: 0;
+            padding: 7px 16px;
+            font-size: 14px;
+            color: var(--bili-text-secondary);
+            cursor: pointer;
+            border-radius: 20px;
+            transition: all 0.2s;
+            position: relative;
+            white-space: nowrap;
+        }
+        .category-scroll .chip:active { background: var(--bili-pink-light); }
+        .category-scroll .chip.active {
+            color: var(--bili-pink);
+            font-weight: 600;
+        }
+
+        /* Video Card (vertical) */
+        .video-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            padding-bottom: 8px;
+        }
+        .video-card {
+            display: flex;
+            gap: 12px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.15s;
+            border-bottom: 1px solid var(--bili-bg-dark);
+        }
+        .video-card:active { background: #f9f9fa; }
+        .video-card .thumb {
+            width: 140px;
+            height: 88px;
+            border-radius: var(--radius-sm);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e8e8e8, #dcdcdc);
+        }
+        .video-card .thumb .thumb-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .video-card .thumb .duration {
+            position: absolute;
+            bottom: 4px; right: 4px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: 3px;
+            letter-spacing: 0.5px;
+        }
+        .video-card .thumb .play-count-badge {
+            position: absolute;
+            bottom: 4px; left: 4px;
+            background: rgba(0,0,0,0.65);
+            color: #fff;
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .video-card .info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+            padding: 2px 0;
+        }
+        .video-card .info .title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--bili-text);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .video-card .info .meta {
+            font-size: 12px;
+            color: var(--bili-text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .video-card .info .meta .author {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .video-card .info .meta .stats {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Section title */
+        .section-title {
+            padding: 14px 16px 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--bili-text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bili-white);
+        }
+        .section-title .more {
+            font-size: 13px;
+            color: var(--bili-text-secondary);
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        /* ============================================================
+           SEARCH PAGE
+           ============================================================ */
+        .search-bar-wrap {
+            background: var(--bili-white);
+            padding: 8px 16px 10px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+        .search-input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .search-input-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: var(--bili-bg);
+            border-radius: 20px;
+            padding: 0 14px;
+            height: 38px;
+            gap: 8px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .search-input-box:focus-within {
+            background: var(--bili-white);
+            border-color: var(--bili-pink);
+            box-shadow: 0 0 0 3px rgba(251,114,153,0.06);
+        }
+        .search-input-box .search-icon {
+            font-size: 18px;
+            color: var(--bili-text-secondary);
+            flex-shrink: 0;
+        }
+        .search-input-box input {
+            flex: 1;
+            border: none;
+            background: none;
+            outline: none;
+            font-size: 14px;
+            color: var(--bili-text);
+            height: 100%;
+        }
+        .search-input-box input::placeholder { color: var(--bili-text-muted); }
+        .search-input-box .clear-btn {
+            display: none;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: var(--bili-text-muted);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .search-input-box .clear-btn.visible { display: block; }
+        .search-cancel {
+            font-size: 14px;
+            color: var(--bili-pink);
+            cursor: pointer;
+            flex-shrink: 0;
+            padding: 4px 0;
+        }
+
+        .search-section {
+            padding: 0 16px;
+        }
+        .search-section h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--bili-text);
+            margin: 16px 0 10px;
+        }
+        .hot-list {
+            list-style: none;
+        }
+        .hot-list li {
+            display: flex;
+            align-items: center;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--bili-bg-dark);
+            cursor: pointer;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--bili-text);
+        }
+        .hot-list li .rank {
+            width: 22px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+        .hot-list li:nth-child(1) .rank { color: #ff4d4f; }
+        .hot-list li:nth-child(2) .rank { color: #ff7a45; }
+        .hot-list li:nth-child(3) .rank { color: #ffa940; }
+        .hot-list li:nth-child(n+4) .rank { color: var(--bili-text-muted); }
+        .hot-list li .hot-badge {
+            font-size: 10px;
+            padding: 1px 5px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+        .hot-list li .hot-badge.up { background: #fff1f0; color: #ff4d4f; }
+        .hot-list li .hot-badge.new { background: #fff7e6; color: #fa8c16; }
+        .hot-list li .hot-badge.hot { background: var(--bili-pink-light); color: var(--bili-pink); }
+
+        .history-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .history-tags .tag {
+            background: var(--bili-bg);
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 13px;
+            color: var(--bili-text);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .history-tags .tag:active { background: var(--bili-pink-light); color: var(--bili-pink); }
+
+        /* ============================================================
+           TRENDING PAGE
+           ============================================================ */
+        .trending-tabs {
+            display: flex;
+            background: var(--bili-white);
+            border-bottom: 1px solid var(--bili-border);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+        .trending-tabs .ttab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 14px;
+            color: var(--bili-text-secondary);
+            cursor: pointer;
+            position: relative;
+        }
+        .trending-tabs .ttab.active {
+            color: var(--bili-pink);
+            font-weight: 600;
+        }
+        .trending-tabs .ttab.active::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 2px;
+            background: var(--bili-pink);
+            border-radius: 1px;
+        }
+
+        .rank-video-list {
+            padding: 0 16px;
+        }
+        .rank-video-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--bili-bg-dark);
+            cursor: pointer;
+            align-items: flex-start;
+        }
+        .rank-video-item .rank-num {
+            font-size: 18px;
+            font-weight: 800;
+            width: 26px;
+            text-align: center;
+            flex-shrink: 0;
+            color: var(--bili-text-muted);
+            font-style: italic;
+        }
+        .rank-video-item:nth-child(1) .rank-num { color: #ff4d4f; font-size: 22px; }
+        .rank-video-item:nth-child(2) .rank-num { color: #ff7a45; font-size: 20px; }
+        .rank-video-item:nth-child(3) .rank-num { color: #ffa940; font-size: 19px; }
+        .rank-video-item .rank-thumb {
+            width: 120px;
+            height: 74px;
+            border-radius: var(--radius-sm);
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #e8e8e8, #dcdcdc);
+            overflow: hidden;
+            position: relative;
+        }
+        .rank-video-item .rank-thumb .thumb-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .rank-video-item .rank-thumb .duration {
+            position: absolute;
+            bottom: 3px; right: 3px;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            font-size: 10px;
+            padding: 1px 5px;
+            border-radius: 2px;
+        }
+        .rank-video-item .rank-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .rank-video-item .rank-info .rtitle {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--bili-text);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .rank-video-item .rank-info .rmeta {
+            font-size: 12px;
+            color: var(--bili-text-secondary);
+        }
+
+        /* ============================================================
+           MESSAGES PAGE
+           ============================================================ */
+        .msg-tabs {
+            display: flex;
+            background: var(--bili-white);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            border-bottom: 1px solid var(--bili-border);
+        }
+        .msg-tabs .mtab {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 13px;
+            color: var(--bili-text-secondary);
+            cursor: pointer;
+            position: relative;
+        }
+        .msg-tabs .mtab.active {
+            color: var(--bili-pink);
+            font-weight: 600;
+        }
+        .msg-tabs .mtab.active::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 2px;
+            background: var(--bili-pink);
+            border-radius: 1px;
+        }
+
+        .msg-list { background: var(--bili-white); }
+        .msg-item {
+            display: flex;
+            gap: 12px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--bili-bg-dark);
+            cursor: pointer;
+            align-items: flex-start;
+        }
+        .msg-item:active { background: #fafafa; }
+        .msg-item .avatar {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #e0e0e0, #ccc);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            position: relative;
+        }
+        .msg-item .avatar .unread-dot {
+            position: absolute;
+            top: 0; right: 0;
+            width: 10px; height: 10px;
+            background: #ff4d4f;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+        .msg-item .msg-body {
+            flex: 1;
+            min-width: 0;
+        }
+        .msg-item .msg-body .msg-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--bili-text);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .msg-item .msg-body .msg-title .time {
+            font-size: 11px;
+            color: var(--bili-text-muted);
+            font-weight: 400;
+        }
+        .msg-item .msg-body .msg-preview {
+            font-size: 13px;
+            color: var(--bili-text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .msg-item .msg-body .msg-count {
+            display: inline-block;
+            background: #ff4d4f;
+            color: #fff;
+            font-size: 10px;
+            min-width: 18px;
+            height: 16px;
+            line-height: 16px;
+            text-align: center;
+            border-radius: 8px;
+            padding: 0 5px;
+        }
+
+        /* ============================================================
+           MINE PAGE (Profile)
+           ============================================================ */
+        .profile-card {
+            background: linear-gradient(135deg, var(--bili-pink), #ff5e85);
+            margin: 0;
+            padding: 28px 20px 24px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-card::after {
+            content: "";
+            position: absolute;
+            right: -20px;
+            top: -10px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+        }
+        .profile-card .user-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 1;
+        }
+        .profile-card .user-avatar {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px;
+            border: 2px solid rgba(255,255,255,0.5);
+            flex-shrink: 0;
+        }
+        .profile-card .user-info { flex: 1; }
+        .profile-card .user-info .uname {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .profile-card .user-info .uid {
+            font-size: 12px;
+            opacity: 0.85;
+        }
+        .profile-card .user-info .level-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+        .profile-card .stats-row {
+            display: flex;
+            gap: 24px;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .profile-card .stat {
+            text-align: center;
+        }
+        .profile-card .stat .num {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .profile-card .stat .label {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .menu-section {
+            background: var(--bili-white);
+            margin-top: 10px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+        .menu-section + .menu-section { margin-top: 10px; }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            cursor: pointer;
+            gap: 12px;
+            border-bottom: 1px solid var(--bili-bg-dark);
+            transition: background 0.1s;
+        }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item:active { background: var(--bili-bg); }
+        .menu-item .menu-icon {
+            width: 28px; height: 28px;
+            border-radius: 7px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .menu-item .menu-label {
+            flex: 1;
+            font-size: 14px;
+            color: var(--bili-text);
+        }
+        .menu-item .menu-arrow {
+            color: var(--bili-text-muted);
+            font-size: 14px;
+        }
+        .menu-item .menu-badge {
+            font-size: 12px;
+            color: var(--bili-text-secondary);
+            margin-right: 4px;
+        }
+
+        .logout-btn-wrap {
+            padding: 20px 16px;
+            text-align: center;
+        }
+        .logout-btn {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #ff4d4f;
+            background: #fff;
+            color: #ff4d4f;
+            border-radius: 22px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .logout-btn:active {
+            background: #fff1f0;
+        }
+
+        /* ============================================================
+           VIDEO DETAIL OVERLAY (optional, linked from cards)
+           ============================================================ */
+        .video-detail-overlay {
+            position: absolute;
+            inset: 0;
+            background: var(--bili-white);
+            z-index: 300;
+            display: none;
+            flex-direction: column;
+            animation: slideInRight 0.3s ease;
+        }
+        .video-detail-overlay.show { display: flex; }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .video-detail-overlay .vd-header {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            gap: 12px;
+            border-bottom: 1px solid var(--bili-border);
+        }
+        .video-detail-overlay .vd-back {
+            font-size: 22px;
+            cursor: pointer;
+            padding: 6px;
+            color: var(--bili-text);
+        }
+        .video-detail-overlay .vd-title {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .video-detail-overlay .vd-player {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 48px;
+            position: relative;
+        }
+        .video-detail-overlay .vd-info {
+            padding: 14px 16px;
+        }
+        .video-detail-overlay .vd-info h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .video-detail-overlay .vd-info .vd-meta {
+            font-size: 13px;
+            color: var(--bili-text-secondary);
+            display: flex;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        .video-detail-overlay .vd-info .vd-desc {
+            font-size: 13px;
+            color: var(--bili-text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ============================================================
+           MISC
+           ============================================================ */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--bili-text-muted);
+        }
+        .empty-state .empty-icon { font-size: 56px; margin-bottom: 12px; }
+        .empty-state p { font-size: 14px; }
+
+        /* Scrollbar hide */
+        .page-content::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- ===========================================================
+    PHONE FRAME
+    ============================================================ -->
+    <div class="phone-frame" id="phoneFrame">
+
+        <!-- ==================== TOAST ==================== -->
+        <div class="toast" id="toast"></div>
+
+        <!-- ==================== PAGE 1: LOGIN ==================== -->
+        <div class="page" id="page-login" style="display:flex;">
+            <div class="bg-decor">
+                <div class="circle"></div>
+                <div class="circle"></div>
+                <div class="circle"></div>
+            </div>
+
+            <div class="login-wrapper">
+                <div class="login-header">
+                    <div class="logo">
+                        <span class="icon-bili">▶</span>
+                        哔哩哔哩
+                    </div>
+                    <div class="subtitle">(゜-゜)つロ 干杯~</div>
+                </div>
+
+                <div class="tab-bar" id="login-tab-bar">
+                    <button class="tab" data-panel="qr-panel">扫码登录</button>
+                    <button class="tab active" data-panel="pwd-panel">账号登录</button>
+                </div>
+
+                <div class="panel" id="qr-panel">
+                    <div class="qr-panel">
+                        <div class="qr-box">
+                            <div class="qr-placeholder" id="qr-placeholder">
+                                <span class="qr-icon">📱</span>
+                                <span>请使用手机客户端扫码</span>
+                            </div>
+                            <canvas id="qr-canvas" width="160" height="160" style="display:none;"></canvas>
+                        </div>
+                        <p class="qr-tip">
+                            打开 <strong>哔哩哔哩App</strong><br>
+                            点击「我的」→ 右上角扫码图标
+                        </p>
+                    </div>
+                </div>
+
+                <div class="panel active" id="pwd-panel">
+                    <form id="login-form" novalidate autocomplete="off">
+                        <div class="form-group">
+                            <label for="account">手机号 / 邮箱</label>
+                            <div class="input-wrap">
+                                <input type="text" id="account" placeholder="请输入手机号或邮箱" maxlength="64" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">密码</label>
+                            <div class="input-wrap">
+                                <input type="password" id="password" placeholder="请输入密码" maxlength="32" autocomplete="new-password" />
+                                <button type="button" class="toggle-pwd" id="toggle-pwd" title="显示密码">👁</button>
+                            </div>
+                        </div>
+                        <div class="form-extra">
+                            <label class="remember">
+                                <input type="checkbox" id="remember" checked />
+                                <span class="check-box"></span>
+                                记住密码
+                            </label>
+                            <a class="forgot" href="#" id="forgot-link">忘记密码？</a>
+                        </div>
+                        <button type="submit" class="btn-login" id="btn-login">
+                            <span class="btn-text">登 录</span>
+                            <span class="spinner"></span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="third-party">
+                    <div class="divider"><span>其他方式登录</span></div>
+                    <div class="social-icons">
+                        <a class="social-btn" href="#" title="微信登录">💬</a>
+                        <a class="social-btn" href="#" title="QQ登录">🐧</a>
+                        <a class="social-btn" href="#" title="微博登录">📢</a>
+                        <a class="social-btn" href="#" title="Apple登录">🍎</a>
+                    </div>
+                </div>
+
+                <div class="register-entry">
+                    还没有账号？<a href="#" id="register-link">立即注册</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MAIN APP (Pages 2-6) ==================== -->
+        <div class="main-app" id="mainApp">
+
+            <!-- Page Content Area -->
+            <div class="page-content" id="pageContent">
+
+                <!-- ========== PAGE 2: HOME (首页) ========== -->
+                <div class="page active" id="page-home">
+                    <div class="page-header" id="homeHeader">
+                        <div class="header-logo">
+                            <span class="mini-logo">▶</span>
+                            <span class="header-title">哔哩哔哩</span>
+                        </div>
+                        <div style="display:flex;gap:4px;">
+                            <span class="header-action" id="btn-search-from-home" title="搜索">🔍</span>
+                            <span class="header-action" id="btn-avatar-home" title="我的">👤</span>
+                        </div>
+                    </div>
+
+                    <div class="category-scroll" id="categoryScroll">
+                        <span class="chip active">推荐</span>
+                        <span class="chip">直播</span>
+                        <span class="chip">动画</span>
+                        <span class="chip">游戏</span>
+                        <span class="chip">知识</span>
+                        <span class="chip">音乐</span>
+                        <span class="chip">影视</span>
+                        <span class="chip">科技</span>
+                        <span class="chip">生活</span>
+                        <span class="chip">时尚</span>
+                        <span class="chip">美食</span>
+                        <span class="chip">运动</span>
+                        <span class="chip">汽车</span>
+                    </div>
+
+                    <div class="video-feed" id="homeVideoFeed">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <!-- ========== PAGE 3: SEARCH (搜索) ========== -->
+                <div class="page" id="page-search">
+                    <div class="search-bar-wrap">
+                        <div class="search-input-row">
+                            <div class="search-input-box" id="searchInputBox">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="searchInput" placeholder="搜索你感兴趣的内容" />
+                                <button class="clear-btn" id="searchClearBtn">✕</button>
+                            </div>
+                            <span class="search-cancel" id="searchCancelBtn">取消</span>
+                        </div>
+                    </div>
+                    <div class="search-section">
+                        <h3>🔥 热搜榜单</h3>
+                        <ul class="hot-list" id="hotList">
+                            <!-- Generated by JS -->
+                        </ul>
+                        <h3>📋 搜索历史</h3>
+                        <div class="history-tags" id="historyTags">
+                            <span class="tag">原神</span>
+                            <span class="tag">明日方舟</span>
+                            <span class="tag">崩坏星穹铁道</span>
+                            <span class="tag">LPL夏季赛</span>
+                            <span class="tag">鬼灭之刃</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== PAGE 4: TRENDING (热门) ========== -->
+                <div class="page" id="page-trending">
+                    <div class="page-header">
+                        <span class="header-title">热门</span>
+                        <span class="header-action">📋</span>
+                    </div>
+                    <div class="trending-tabs" id="trendingTabs">
+                        <span class="ttab active" data-tab="hot-videos">热门视频</span>
+                        <span class="ttab" data-tab="weekly">每周必看</span>
+                        <span class="ttab" data-tab="rank">排行榜</span>
+                    </div>
+                    <div class="rank-video-list" id="rankVideoList">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <!-- ========== PAGE 5: MESSAGES (消息) ========== -->
+                <div class="page" id="page-messages">
+                    <div class="page-header">
+                        <span class="header-title">消息</span>
+                        <span class="header-action">⚙</span>
+                    </div>
+                    <div class="msg-tabs" id="msgTabs">
+                        <span class="mtab active" data-tab="reply">回复我的</span>
+                        <span class="mtab" data-tab="at">@我的</span>
+                        <span class="mtab" data-tab="like">收到的赞</span>
+                    </div>
+                    <div class="msg-list" id="msgList">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <!-- ========== PAGE 6: MINE (我的) ========== -->
+                <div class="page" id="page-mine">
+                    <div class="profile-card">
+                        <div class="user-row">
+                            <div class="user-avatar">🐱</div>
+                            <div class="user-info">
+                                <div class="uname">B站用户</div>
+                                <div class="uid">UID: 123456789</div>
+                                <span class="level-badge">⭐ LV5</span>
+                            </div>
+                        </div>
+                        <div class="stats-row">
+                            <div class="stat"><div class="num">128</div><div class="label">关注</div></div>
+                            <div class="stat"><div class="num">3.2万</div><div class="label">粉丝</div></div>
+                            <div class="stat"><div class="num">1,256</div><div class="label">获赞</div></div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <div class="menu-item" onclick="showToast('稿件管理功能开发中','')">
+                            <span class="menu-icon" style="background:#e6f7fc;">📝</span>
+                            <span class="menu-label">稿件管理</span>
+                            <span class="menu-arrow">›</span>
+                        </div>
+                        <div class="menu-item" onclick="showToast('收藏夹功能开发中','')">
+                            <span class="menu-icon" style="background:#fff7e6;">⭐</span>
+                            <span class="menu-label">收藏夹</span>
+                            <span class="menu-badge">32</span>
+                            <span class="menu-arrow">›</span>
+                        </div>
+                        <div class="menu-item" onclick="showToast('历史记录功能开发中','')">
+                            <span class="menu-icon" style="background:#f6f0ff;">🕐</span>
+                            <span class="menu-label">历史记录</span>
+                            <span class="menu-arrow">›</span>
+                        </div>
+                        <div class="menu-item" onclick="showToast('稍后再看功能开发中','')">
+                            <span class="menu-icon" style="background:#fff1f0;">📌</span>
+                            <span class="menu-label">稍后再看</span>
+                            <span class="menu-badge">8</span>
+                            <span class="menu-arrow">›</span>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <div class="menu-item" onclick="showToast('我的钱包功能开发中','')">
+                            <span class="menu-icon" style="background:#fff7e6;">💰</span>
+                            <span class="menu-label">我的钱包</span>
+                            <span class="menu-arrow">›</span>
+                        </div>
+                        <div class="menu-item" onclick="showToast('大会员功能开发中','')">
+                            <span class="menu-icon" style="background:#fff0f4;">👑</span>
+                            <span class="menu-label">大会员</span>
+                            <span class="menu-arrow">›</span>
+                        </div>
+                        <div class="menu-item" onclick="showToast('设置功能开发中','')">
+                            <span class="menu-icon" style="background:#f4f5f7;">⚙️</span>
+                            <span class="menu-label">设置</span>
+                            <span class="menu-arrow">›</span>
+                        </div>
+                    </div>
+
+                    <div class="logout-btn-wrap">
+                        <button class="logout-btn" id="logoutBtn">退出登录</button>
+                    </div>
+                </div>
+
+            </div><!-- /page-content -->
+
+            <!-- BOTTOM NAVIGATION -->
+            <nav class="bottom-nav" id="bottomNav">
+                <div class="nav-item active" data-page="page-home">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </div>
+                <div class="nav-item" data-page="page-search">
+                    <span class="nav-icon">🔍</span>
+                    <span>搜索</span>
+                </div>
+                <div class="nav-item" data-page="page-trending">
+                    <span class="nav-icon">🔥</span>
+                    <span>热门</span>
+                </div>
+                <div class="nav-item" data-page="page-messages">
+                    <span class="nav-icon">💬</span>
+                    <span>消息</span>
+                </div>
+                <div class="nav-item" data-page="page-mine">
+                    <span class="nav-icon">👤</span>
+                    <span>我的</span>
+                </div>
+            </nav>
+
+        </div><!-- /main-app -->
+
+        <!-- ==================== VIDEO DETAIL OVERLAY ==================== -->
+        <div class="video-detail-overlay" id="videoDetailOverlay">
+            <div class="vd-header">
+                <span class="vd-back" id="vdBack">←</span>
+                <span class="vd-title" id="vdTitle">视频详情</span>
+            </div>
+            <div class="vd-player" id="vdPlayer">
+                <span>▶</span>
+            </div>
+            <div class="vd-info">
+                <h3 id="vdInfoTitle">视频标题</h3>
+                <div class="vd-meta">
+                    <span id="vdAuthor">UP主</span>
+                    <span id="vdStats">▶ 0   💬 0</span>
+                </div>
+                <div class="vd-desc" id="vdDesc">视频简介...</div>
+            </div>
+        </div>
+
+    </div><!-- /phone-frame -->
+
+
+    <!-- ===========================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        (function() {
+            // ==================== DOM REFS ====================
+            const $ = (sel, ctx) => (ctx || document).querySelector(sel);
+            const $$ = (sel, ctx) => (ctx || document).querySelectorAll(sel);
+
+            // Toast
+            const toast = $('#toast');
+            let toastTimer;
+
+            window.showToast = function(msg, type = '') {
+                clearTimeout(toastTimer);
+                toast.textContent = msg;
+                toast.className = 'toast ' + type + ' show';
+                toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+            };
+
+            // Login page
+            const pageLogin = $('#page-login');
+            const loginTabBar = $('#login-tab-bar');
+            const loginForm = $('#login-form');
+            const accountInput = $('#account');
+            const passwordInput = $('#password');
+            const togglePwdBtn = $('#toggle-pwd');
+            const btnLogin = $('#btn-login');
+            const qrPlaceholder = $('#qr-placeholder');
+            const qrCanvas = $('#qr-canvas');
+
+            // Main app
+            const mainApp = $('#mainApp');
+            const pageContent = $('#pageContent');
+            const bottomNav = $('#bottomNav');
+            const videoDetailOverlay = $('#videoDetailOverlay');
+
+            // Current page tracking
+            let currentPage = 'page-login';
+            let currentTab = 'page-home';
+
+            // ==================== LOGIN PAGE LOGIC ====================
+
+            // Tab switching
+            loginTabBar && loginTabBar.addEventListener('click', function(e) {
+                const tab = e.target.closest('.tab');
+                if (!tab) return;
+                const targetPanel = tab.dataset.panel;
+
+                $$('.tab-bar .tab', loginTabBar).forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                $$('.panel', pageLogin).forEach(p => p.classList.remove('active'));
+                const panel = $('#qr-panel');
+                if (targetPanel === 'qr-panel') {
+                    panel && panel.classList.add('active');
+                    generateQR();
+                } else {
+                    const pwdPanel = $('#pwd-panel');
+                    pwdPanel && pwdPanel.classList.add('active');
+                }
+            });
+
+            // Toggle password visibility
+            togglePwdBtn && togglePwdBtn.addEventListener('click', function() {
+                const isPwd = passwordInput.type === 'password';
+                passwordInput.type = isPwd ? 'text' : 'password';
+                togglePwdBtn.textContent = isPwd ? '🙈' : '👁';
+            });
+
+            // QR code generator
+            function generateQR() {
+                if (!qrPlaceholder || !qrCanvas) return;
+                qrPlaceholder.style.display = 'none';
+                qrCanvas.style.display = 'block';
+
+                const ctx = qrCanvas.getContext('2d');
+                const size = 160;
+                const moduleCount = 21;
+                const moduleSize = Math.floor(size / (moduleCount + 8));
+
+                ctx.clearRect(0, 0, size, size);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, size, size);
+
+                const offset = 4;
+                ctx.fillStyle = '#18191c';
+
+                function drawFinder(x, y) {
+                    const s = moduleSize;
+                    ctx.fillRect(x, y, s * 7, s * 7);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(x + s, y + s, s * 5, s * 5);
+                    ctx.fillStyle = '#18191c';
+                    ctx.fillRect(x + s * 2, y + s * 2, s * 3, s * 3);
+                    ctx.fillStyle = '#ffffff';
+                }
+
+                drawFinder(offset * moduleSize, offset * moduleSize);
+                drawFinder((offset + 14) * moduleSize, offset * moduleSize);
+                drawFinder(offset * moduleSize, (offset + 14) * moduleSize);
+
+                ctx.fillStyle = '#18191c';
+                for (let row = 0; row < moduleCount; row++) {
+                    for (let col = 0; col < moduleCount; col++) {
+                        if (row < 8 && col < 8) continue;
+                        if (row < 8 && col >= moduleCount - 8) continue;
+                        if (row >= moduleCount - 8 && col < 8) continue;
+                        if (Math.random() < 0.42) {
+                            const x = (col + offset) * moduleSize;
+                            const y = (row + offset) * moduleSize;
+                            ctx.fillRect(x, y, moduleSize, moduleSize);
+                        }
+                    }
+                }
+
+                const cx = size / 2;
+                const cy = size / 2;
+                const iconSize = 24;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(cx - iconSize, cy - iconSize, iconSize * 2, iconSize * 2);
+                ctx.fillStyle = '#fb7299';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('B', cx, cy);
+            }
+
+            // Form submit → login
+            loginForm && loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const accountVal = accountInput.value.trim();
+                const passwordVal = passwordInput.value;
+
+                accountInput.style.borderColor = 'transparent';
+                passwordInput.style.borderColor = 'transparent';
+
+                if (!accountVal) {
+                    showToast('请输入手机号或邮箱', 'error');
+                    accountInput.style.borderColor = '#ff4d4f';
+                    accountInput.focus();
+                    return;
+                }
+                if (!passwordVal) {
+                    showToast('请输入密码', 'error');
+                    passwordInput.style.borderColor = '#ff4d4f';
+                    passwordInput.focus();
+                    return;
+                }
+                if (passwordVal.length < 6) {
+                    showToast('密码长度至少6位', 'error');
+                    passwordInput.style.borderColor = '#ff4d4f';
+                    passwordInput.focus();
+                    return;
+                }
+
+                btnLogin.classList.add('loading');
+                setTimeout(() => {
+                    btnLogin.classList.remove('loading');
+                    if (accountVal === 'demo@bilibili.com' && passwordVal === '123456') {
+                        showToast('登录成功！欢迎回来 🎉', 'success');
+                        setTimeout(showMainApp, 400);
+                    } else if (accountVal === 'test' && passwordVal === '123456') {
+                        showToast('登录成功！欢迎回来 🎉', 'success');
+                        setTimeout(showMainApp, 400);
+                    } else {
+                        showToast('账号或密码错误，请重试', 'error');
+                        passwordInput.value = '';
+                        passwordInput.focus();
+                    }
+                }, 1000);
+            });
+
+            // Forgot password / register links
+            $('#forgot-link') && $('#forgot-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showToast('请联系客服找回密码 📧');
+            });
+            $('#register-link') && $('#register-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                showToast('跳转到注册页面...');
+            });
+
+            // Social buttons
+            $$('.social-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const title = this.getAttribute('title') || '第三方';
+                    showToast('正在跳转到' + title + '...');
+                });
+            });
+
+            // Enter key support
+            accountInput && accountInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') passwordInput.focus();
+            });
+            passwordInput && passwordInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') loginForm.dispatchEvent(new Event('submit'));
+            });
+
+            // Clear error on input
+            accountInput && accountInput.addEventListener('input', function() {
+                accountInput.style.borderColor = 'transparent';
+            });
+            passwordInput && passwordInput.addEventListener('input', function() {
+                passwordInput.style.borderColor = 'transparent';
+            });
+
+            // ==================== TRANSITION: LOGIN → MAIN APP ====================
+            function showMainApp() {
+                pageLogin.classList.add('hide');
+                mainApp.classList.add('show');
+                currentPage = 'page-home';
+                currentTab = 'page-home';
+                setActiveTab('page-home');
+                switchPage('page-home');
+                accountInput && accountInput.blur();
+                passwordInput && passwordInput.blur();
+            }
+
+            // ==================== BOTTOM NAVIGATION ====================
+            bottomNav.addEventListener('click', function(e) {
+                const navItem = e.target.closest('.nav-item');
+                if (!navItem) return;
+                const pageId = navItem.dataset.page;
+                if (pageId && pageId !== currentTab) {
+                    currentTab = pageId;
+                    setActiveTab(pageId);
+                    switchPage(pageId);
+                }
+            });
+
+            function setActiveTab(pageId) {
+                $$('.nav-item', bottomNav).forEach(item => {
+                    item.classList.toggle('active', item.dataset.page === pageId);
+                });
+            }
+
+            function switchPage(pageId) {
+                const pages = $$('.page-content > .page');
+                pages.forEach(p => p.classList.remove('active'));
+                const target = $('#' + pageId);
+                if (target) {
+                    target.classList.add('active');
+                    // Re-trigger animation
+                    target.style.animation = 'none';
+                    target.offsetHeight;
+                    target.style.animation = 'pageIn 0.28s ease';
+                }
+                // Scroll to top
+                pageContent.scrollTop = 0;
+
+                // Special handling: focus search input
+                if (pageId === 'page-search') {
+                    setTimeout(() => {
+                        const si = $('#searchInput');
+                        si && si.focus();
+                    }, 300);
+                }
+
+                // Refresh dynamic content
+                if (pageId === 'page-home') renderHomeFeed();
+                if (pageId === 'page-trending') renderRankVideos();
+                if (pageId === 'page-messages') renderMessages();
+            }
+
+            // ==================== HOME PAGE SEARCH BUTTON → GO TO SEARCH ====================
+            const btnSearchFromHome = $('#btn-search-from-home');
+            btnSearchFromHome && btnSearchFromHome.addEventListener('click', function() {
+                currentTab = 'page-search';
+                setActiveTab('page-search');
+                switchPage('page-search');
+            });
+
+            // Avatar button on home → go to Mine
+            const btnAvatarHome = $('#btn-avatar-home');
+            btnAvatarHome && btnAvatarHome.addEventListener('click', function() {
+                currentTab = 'page-mine';
+                setActiveTab('page-mine');
+                switchPage('page-mine');
+            });
+
+            // ==================== CATEGORY CHIPS ====================
+            const categoryScroll = $('#categoryScroll');
+            categoryScroll && categoryScroll.addEventListener('click', function(e) {
+                const chip = e.target.closest('.chip');
+                if (!chip) return;
+                $$('.chip', categoryScroll).forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                showToast('已切换到：' + chip.textContent);
+                renderHomeFeed(); // Refresh feed for new category
+            });
+
+            // ==================== MOCK DATA ====================
+            const videoData = [
+                { title: '【4K】2026年最震撼的自然风光航拍合集', author: '航拍中国', duration: '15:42', views: '128.5万', danmaku: '3.2万' },
+                { title: '从零开始的AI入门教程：Transformer架构详解', author: 'AI学院', duration: '28:15', views: '56.8万', danmaku: '1.8万' },
+                { title: '《原神》5.6版本新地图全宝箱收集攻略', author: '提瓦特探险家', duration: '22:10', views: '89.3万', danmaku: '2.6万' },
+                { title: 'iPhone 18 Pro Max 深度评测：这次真的变了', author: '科技美学', duration: '18:33', views: '201.4万', danmaku: '5.1万' },
+                { title: '【鬼灭之刃 无限城篇】最终章PV逐帧分析', author: '动漫解析君', duration: '12:08', views: '156.2万', danmaku: '4.7万' },
+                { title: '10分钟学会做正宗麻婆豆腐｜厨师长亲授', author: '美食作家王刚', duration: '10:45', views: '73.6万', danmaku: '1.5万' },
+                { title: 'LPL夏季赛总决赛：BLG vs TES 精彩回顾', author: '英雄联盟赛事', duration: '35:20', views: '312.8万', danmaku: '8.9万' },
+                { title: '【钢琴】周杰伦《晴天》完整版 | 治愈系演奏', author: '钢琴家小宇', duration: '4:45', views: '45.2万', danmaku: '9.8千' },
+                { title: '2026年最新面试必备：Vue3 + TypeScript 实战', author: '程序员鱼皮', duration: '42:18', views: '67.9万', danmaku: '2.1万' },
+                { title: '《崩坏：星穹铁道》2.6版本新角色实机演示', author: '星穹列车', duration: '8:52', views: '192.7万', danmaku: '6.3万' },
+            ];
+
+            const thumbColors = [
+                'linear-gradient(135deg, #667eea, #764ba2)',
+                'linear-gradient(135deg, #f093fb, #f5576c)',
+                'linear-gradient(135deg, #4facfe, #00f2fe)',
+                'linear-gradient(135deg, #43e97b, #38f9d7)',
+                'linear-gradient(135deg, #fa709a, #fee140)',
+                'linear-gradient(135deg, #a18cd1, #fbc2eb)',
+                'linear-gradient(135deg, #fccb90, #d57eeb)',
+                'linear-gradient(135deg, #e0c3fc, #8ec5fc)',
+                'linear-gradient(135deg, #f5576c, #fd8a37)',
+                'linear-gradient(135deg, #667eea, #00f2fe)',
+            ];
+
+            function renderHomeFeed() {
+                const feed = $('#homeVideoFeed');
+                if (!feed) return;
+                feed.innerHTML = videoData.map((v, i) => `
+                    <div class="video-card" data-video-index="${i}" onclick="openVideoDetail(${i})">
+                        <div class="thumb" style="background:${thumbColors[i]};">
+                            <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;color:rgba(255,255,255,0.7);">▶</span>
+                            <span class="duration">${v.duration}</span>
+                            <span class="play-count-badge">▶ ${v.views}</span>
+                        </div>
+                        <div class="info">
+                            <div class="title">${v.title}</div>
+                            <div class="meta">
+                                <div class="author">👤 ${v.author}</div>
+                                <div class="stats">
+                                    <span>▶ ${v.views}</span>
+                                    <span>💬 ${v.danmaku}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // ==================== SEARCH PAGE ====================
+            const hotSearchData = [
+                { keyword: 'iPhone 18 Pro Max 评测', badge: 'hot', badgeText: '热' },
+                { keyword: '2026高考作文题目', badge: 'up', badgeText: '爆' },
+                { keyword: 'LPL夏季赛总决赛', badge: 'hot', badgeText: '热' },
+                { keyword: '鬼灭之刃无限城篇', badge: 'new', badgeText: '新' },
+                { keyword: '原神5.6版本更新', badge: 'hot', badgeText: '热' },
+                { keyword: 'Transformer架构详解', badge: 'up', badgeText: '升' },
+                { keyword: '周杰伦新歌首发', badge: 'hot', badgeText: '热' },
+                { keyword: '618购物节攻略', badge: 'new', badgeText: '新' },
+                { keyword: 'Vue3 TypeScript教程', badge: '', badgeText: '' },
+                { keyword: '麻婆豆腐正宗做法', badge: '', badgeText: '' },
+            ];
+
+            function renderHotSearch() {
+                const list = $('#hotList');
+                if (!list) return;
+                list.innerHTML = hotSearchData.map((item, i) => `
+                    <li onclick="showToast('搜索：${item.keyword}','')">
+                        <span class="rank">${i + 1}</span>
+                        <span style="flex:1;">${item.keyword}</span>
+                        ${item.badge ? `<span class="hot-badge ${item.badge}">${item.badgeText}</span>` : ''}
+                    </li>
+                `).join('');
+            }
+
+            // Search clear button
+            const searchInput = $('#searchInput');
+            const searchClearBtn = $('#searchClearBtn');
+
+            searchInput && searchInput.addEventListener('input', function() {
+                searchClearBtn.classList.toggle('visible', searchInput.value.length > 0);
+            });
+
+            searchClearBtn && searchClearBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                searchClearBtn.classList.remove('visible');
+                searchInput.focus();
+            });
+
+            // Cancel search → go to home
+            $('#searchCancelBtn') && $('#searchCancelBtn').addEventListener('click', function() {
+                currentTab = 'page-home';
+                setActiveTab('page-home');
+                switchPage('page-home');
+                searchInput.value = '';
+                searchClearBtn.classList.remove('visible');
+            });
+
+            // Search on Enter
+            searchInput && searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && searchInput.value.trim()) {
+                    const q = searchInput.value.trim();
+                    showToast('搜索：' + q);
+                    // Add to history
+                    addSearchHistory(q);
+                    // Show results in home feed style
+                    currentTab = 'page-home';
+                    setActiveTab('page-home');
+                    switchPage('page-home');
+                    searchInput.value = '';
+                    searchClearBtn.classList.remove('visible');
+                }
+            });
+
+            // History tags click
+            $$('.history-tags .tag').forEach(tag => {
+                tag.addEventListener('click', function() {
+                    const q = this.textContent;
+                    searchInput.value = q;
+                    showToast('搜索：' + q);
+                    currentTab = 'page-home';
+                    setActiveTab('page-home');
+                    switchPage('page-home');
+                });
+            });
+
+            function addSearchHistory(keyword) {
+                const container = $('#historyTags');
+                if (!container) return;
+                // Check if already exists
+                const existing = Array.from($$('.tag', container)).find(t => t.textContent === keyword);
+                if (existing) return;
+                const span = document.createElement('span');
+                span.className = 'tag';
+                span.textContent = keyword;
+                span.addEventListener('click', function() {
+                    searchInput.value = keyword;
+                    showToast('搜索：' + keyword);
+                });
+                container.insertBefore(span, container.firstChild);
+                // Limit to 10 items
+                const tags = $$('.tag', container);
+                if (tags.length > 10) {
+                    tags[tags.length - 1].remove();
+                }
+            }
+
+            // ==================== TRENDING PAGE ====================
+            const trendingTabs = $('#trendingTabs');
+            trendingTabs && trendingTabs.addEventListener('click', function(e) {
+                const tab = e.target.closest('.ttab');
+                if (!tab) return;
+                $$('.ttab', trendingTabs).forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                renderRankVideos();
+            });
+
+            function renderRankVideos() {
+                const list = $('#rankVideoList');
+                if (!list) return;
+                // Shuffle a bit for variety
+                const ranked = [...videoData].sort(() => Math.random() - 0.5).slice(0, 10);
+                list.innerHTML = ranked.map((v, i) => `
+                    <div class="rank-video-item" onclick="openVideoDetail(${i})">
+                        <span class="rank-num">${i + 1}</span>
+                        <div class="rank-thumb" style="background:${thumbColors[i]};">
+                            <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;color:rgba(255,255,255,0.7);">▶</span>
+                            <span class="duration">${v.duration}</span>
+                        </div>
+                        <div class="rank-info">
+                            <div class="rtitle">${v.title}</div>
+                            <div class="rmeta">👤 ${v.author}  ·  ▶ ${v.views}  ·  💬 ${v.danmaku}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // ==================== MESSAGES PAGE ====================
+            const msgTabs = $('#msgTabs');
+            msgTabs && msgTabs.addEventListener('click', function(e) {
+                const tab = e.target.closest('.mtab');
+                if (!tab) return;
+                $$('.mtab', msgTabs).forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                renderMessages();
+            });
+
+            const msgData = [
+                { avatar: '🐱', title: '系统通知', preview: '欢迎来到哔哩哔哩！请完善你的个人资料...', time: '刚刚', unread: true, count: 3 },
+                { avatar: '🐶', title: 'UP主小课堂', preview: '回复了你的评论："讲得太好了，学到了很多！"', time: '5分钟前', unread: true, count: 1 },
+                { avatar: '🐰', title: '动漫资讯站', preview: '点赞了你的评论', time: '12分钟前', unread: false, count: 0 },
+                { avatar: '🦊', title: '科技美学官方', preview: '关注了你', time: '1小时前', unread: false, count: 0 },
+                { avatar: '🐼', title: 'B站大会员', preview: '你的大会员将在7天后到期，点击续费...', time: '2小时前', unread: false, count: 0 },
+                { avatar: '🐨', title: '创作中心', preview: '你的视频《周末Vlog》审核已通过', time: '昨天', unread: false, count: 0 },
+                { avatar: '🐮', title: '神秘人', preview: '@了你：来看看这个视频！', time: '昨天', unread: true, count: 1 },
+                { avatar: '🐯', title: '游戏区助手', preview: '恭喜！你的投稿入选了本周精选', time: '2天前', unread: false, count: 0 },
+            ];
+
+            function renderMessages() {
+                const list = $('#msgList');
+                if (!list) return;
+                list.innerHTML = msgData.map(m => `
+                    <div class="msg-item" onclick="showToast('打开对话：${m.title}','')">
+                        <div class="avatar">
+                            ${m.avatar}
+                            ${m.unread ? '<span class="unread-dot"></span>' : ''}
+                        </div>
+                        <div class="msg-body">
+                            <div class="msg-title">
+                                <span>${m.title}</span>
+                                <span class="time">${m.time}</span>
+                            </div>
+                            <div class="msg-preview">${m.preview}</div>
+                            ${m.count > 0 ? `<span class="msg-count">${m.count}</span>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // ==================== LOGOUT → BACK TO LOGIN ====================
+            $('#logoutBtn') && $('#logoutBtn').addEventListener('click', function() {
+                showToast('已退出登录 👋');
+                setTimeout(() => {
+                    mainApp.classList.remove('show');
+                    pageLogin.classList.remove('hide');
+                    // Reset form
+                    passwordInput && (passwordInput.value = '');
+                    accountInput && accountInput.focus();
+                    // Reset login animation
+                    pageLogin.style.animation = 'none';
+                    pageLogin.offsetHeight;
+                    pageLogin.style.animation = '';
+                    currentPage = 'page-login';
+                }, 300);
+            });
+
+            // ==================== VIDEO DETAIL OVERLAY ====================
+            window.openVideoDetail = function(index) {
+                const v = videoData[index % videoData.length];
+                const overlay = videoDetailOverlay;
+                if (!overlay) return;
+
+                $('#vdTitle').textContent = v.title;
+                $('#vdInfoTitle').textContent = v.title;
+                $('#vdAuthor').textContent = '👤 ' + v.author;
+                $('#vdStats').textContent = '▶ ' + v.views + '  ·  💬 ' + v.danmaku;
+                $('#vdDesc').textContent = '这是关于「' + v.title + '」的视频详情页面。视频时长 ' + v.duration + '，由UP主 ' + v.author + ' 创作。该视频已获得 ' + v.views + ' 次播放和 ' + v.danmaku + ' 条弹幕。';
+
+                overlay.classList.add('show');
+            };
+
+            $('#vdBack') && $('#vdBack').addEventListener('click', function() {
+                videoDetailOverlay.classList.remove('show');
+            });
+
+            // Click play button on video detail
+            $('#vdPlayer') && $('#vdPlayer').addEventListener('click', function() {
+                const player = $('#vdPlayer');
+                if (player.querySelector('.playing-indicator')) {
+                    player.querySelector('.playing-indicator').remove();
+                    player.innerHTML = '<span>▶</span>';
+                } else {
+                    player.innerHTML = '<span class="playing-indicator" style="font-size:14px;">⏸ 播放中...</span>';
+                }
+            });
+
+            // ==================== HEADER SCROLL SHADOW ====================
+            pageContent.addEventListener('scroll', function() {
+                const headers = $$('.page-header, .search-bar-wrap, .trending-tabs, .msg-tabs');
+                headers.forEach(h => {
+                    if (pageContent.scrollTop > 4) {
+                        h.classList.add('scrolled');
+                    } else {
+                        h.classList.remove('scrolled');
+                    }
+                });
+            });
+
+            // ==================== INITIALIZATION ====================
+            function init() {
+                renderHomeFeed();
+                renderHotSearch();
+                renderRankVideos();
+                renderMessages();
+                // Account input auto-focus
+                setTimeout(() => {
+                    accountInput && accountInput.focus();
+                }, 600);
+            }
+
+            init();
+
+            console.log('🍻 哔哩哔哩 (゜-゜)つロ 干杯~');
+            console.log('📱 6个页面已就绪：登录 → 首页 | 搜索 | 热门 | 消息 | 我的');
+            console.log('💡 登录账号：demo@bilibili.com 或 test，密码：123456');
+            console.log('🔄 底部导航栏可以切换所有页面');
+            console.log('📹 点击视频卡片可查看详情');
+        })();
+    </script>
+</body>
+</html>
