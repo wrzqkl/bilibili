@@ -31,7 +31,7 @@
 					<view v-if="msg.isSelf" class="msg-avatar-text self-avatar">👤</view>
 				</view>
 			</view>
-			<view style="height: 70px;"></view>
+			<view style="height: 20rpx;"></view>
 		</scroll-view>
 
 		<!-- 输入栏 -->

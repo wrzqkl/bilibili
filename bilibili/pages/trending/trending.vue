@@ -35,7 +35,6 @@
           </view>
         </view>
       </view>
-      <view style="height: 100rpx;"></view>
     </scroll-view>
 
     <view class="back-to-top" v-show="showBackTop" @click="scrollToTop">
@@ -128,7 +127,7 @@ export default {
       uni.navigateTo({ url: url });
     },
     scrollToTop() {
-      this.scrollTopValue = this.scrollTopValue === 0 ? -1 : 0;
+      this.scrollTopValue = this.scrollTopValue === 0 ? 1 : 0;
       this.showBackTop = false;
     }
   }
@@ -149,6 +148,8 @@ export default {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  padding-bottom: 100rpx;
+  box-sizing: border-box;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", sans-serif;
 }
 

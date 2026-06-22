@@ -31,7 +31,7 @@
         <view v-if="generalModalType==='avatar-picker'" class="avatar-grid-wrap">
           <view class="avatar-grid">
             <view v-for="a in avatars" :key="a" class="avatar-opt" :class="{sel:a===S.av}" @click="selectAvatar(a)">
-              <image v-if="a==='默认头像'" src="../../mine_images/头像.jpg" class="avatar-img-small" mode="aspectFill"/>
+              <image v-if="a==='默认头像'" src="../../mine_images/avatar.jpg" class="avatar-img-small" mode="aspectFill"/>
               <text v-else class="avatar-emoji">{{a}}</text>
             </view>
           </view>
@@ -175,7 +175,7 @@
         <view class="ur" @click="openPage('profile')">
           <view class="avw">
             <view class="av">
-              <image v-if="S.av==='默认头像'" src="../../mine_images/头像.jpg" class="av-img" mode="aspectFill"/>
+              <image v-if="S.av==='默认头像'" src="../../mine_images/avatar.jpg" class="av-img" mode="aspectFill"/>
               <text v-else class="av-text">{{S.av}}</text>
             </view>
             <view class="vring"/>
@@ -189,7 +189,7 @@
         <!-- 统计 -->
         <view class="st">
           <view class="si" hover-class="si-hover" @click="openPage('following')"><text class="sn">128</text><text class="sl">{{T('following')}}</text></view>
-          <view class="si" hover-class="si-hover" @click="openPage('followers')"><text class="sn">3.2万</text><text class="sl">{{T('followers')}}</text></view>
+          <view class="si" hover-class="si-hover" @click="openPage('followers')" style="margin-top:-7rpx"><text class="sn">3.2万</text><text class="sl">{{T('followers')}}</text></view>
           <view class="si" hover-class="si-hover" @click="openPage('likes')"><text class="sn">1,256</text><text class="sl">{{T('likes')}}</text></view>
           <view class="si" hover-class="si-hover" @click="openPage('coins')"><text class="sn">{{S.coins}}</text><text class="sl">{{T('coins')}}</text></view>
         </view>
@@ -290,7 +290,7 @@
           <view class="pf-info-section">
             <view class="pf-info-top">
               <view class="pfab">
-                <image v-if="S.av==='默认头像'" src="../../mine_images/头像.jpg" class="pfab-img" mode="aspectFill"/>
+                <image v-if="S.av==='默认头像'" src="../../mine_images/avatar.jpg" class="pfab-img" mode="aspectFill"/>
                 <text v-else class="pfab-text">{{S.av}}</text>
               </view>
               <view style="flex:1"/>
@@ -369,7 +369,7 @@
             <view class="ep-avatar-row">
               <text class="ep-label">头像</text>
               <view class="ep-avatar" @click="openAvatarPicker">
-                <image v-if="S.av==='默认头像'" src="../../mine_images/头像.jpg" class="ep-avatar-img" mode="aspectFill"/>
+                <image v-if="S.av==='默认头像'" src="../../mine_images/avatar.jpg" class="ep-avatar-img" mode="aspectFill"/>
                 <text v-else class="ep-avatar-text">{{S.av}}</text>
               </view>
               <text class="ep-link" @click="openAvatarPicker">更换 ›</text>
@@ -1263,7 +1263,7 @@ export default {
       // ====== 静态数据 (头像/背景/图标/语言映射) ======
       avatars: ['默认头像','🐱','🐶','🐼','🐨','🦊','🐰','🐻','🐸','🐵','🦁','🐯','🐮','🐷','🐭','🐹','🐔','🐧','🐦','🐤','🦄'],
       bgColors: [
-        'url(../../mine_images/主页背景.jpg) center center/cover no-repeat',
+        'url(../../mine_images/banner_bg.jpg) center center/cover no-repeat',
         'linear-gradient(160deg,#a8d8ea,#c4e0e8,#d4c8d8,#e8c4d0)',
         'linear-gradient(160deg,#c8d8c4,#d4e0c8,#c8d0e0,#c8c4d4)',
         'linear-gradient(160deg,#e8d8c4,#e0d0c0,#c8c8d4,#a0b8d0)',
@@ -1327,43 +1327,43 @@ export default {
         { value: 'ko', label: '한국어' }
       ],
       quickActions: [
-        { key: 'offline-cache', label: '离线缓存', badge: '3.2GB', icon: '../../mine_images/离线缓存.png' },
-        { key: 'history', label: '历史记录', badge: '今日12条', icon: '../../mine_images/历史记录.png' },
-        { key: 'favorites', label: '我的收藏', badge: '48', icon: '../../mine_images/收藏.png' },
-        { key: 'watch-later', label: '稍后再看', badge: '3', icon: '../../mine_images/稍后再看.png' }
+        { key: 'offline-cache', label: '离线缓存', badge: '3.2GB', icon: '../../mine_images/offline.png' },
+        { key: 'history', label: '历史记录', badge: '今日12条', icon: '../../mine_images/history.png' },
+        { key: 'favorites', label: '我的收藏', badge: '48', icon: '../../mine_images/favorites.png' },
+        { key: 'watch-later', label: '稍后再看', badge: '3', icon: '../../mine_images/watch_later.png' }
       ],
       creatorActions: [
-        { key: 'creator-center', label: '创作中心', tag: '有更新', tagClass: 'ht', icon: '../../mine_images/创作中心.png' },
-        { key: 'drafts', label: '稿件管理', badge: '4', icon: '../../mine_images/稿件管理.png' },
-        { key: 'data-center', label: '数据中心', icon: '../../mine_images/数据中心.png' },
-        { key: 'activities', label: '有奖活动', tag: 'NEW', tagClass: 'nw', icon: '../../mine_images/有奖活动.png' }
+        { key: 'creator-center', label: '创作中心', tag: '有更新', tagClass: 'ht', icon: '../../mine_images/creator.png' },
+        { key: 'drafts', label: '稿件管理', badge: '4', icon: '../../mine_images/drafts.png' },
+        { key: 'data-center', label: '数据中心', icon: '../../mine_images/data.png' },
+        { key: 'activities', label: '有奖活动', tag: 'NEW', tagClass: 'nw', icon: '../../mine_images/activities.png' }
       ],
       gameActions: [
-        { key: 'game-center', label: '游戏中心', tag: '🔥', tagClass: 'ht', icon: '../../mine_images/游戏中心.png' },
-        { key: 'my-games', label: '我的游戏', badge: '3', icon: '../../mine_images/我的游戏.png' },
-        { key: 'my-reservations', label: '我的预约', badge: '5', icon: '../../mine_images/我的预约.png' },
-        { key: 'downloads', label: '下载管理', badge: '0', icon: '../../mine_images/下载管理.png' }
+        { key: 'game-center', label: '游戏中心', tag: '🔥', tagClass: 'ht', icon: '../../mine_images/game.png' },
+        { key: 'my-games', label: '我的游戏', badge: '3', icon: '../../mine_images/my_games.png' },
+        { key: 'my-reservations', label: '我的预约', badge: '5', icon: '../../mine_images/reservations.png' },
+        { key: 'downloads', label: '下载管理', badge: '0', icon: '../../mine_images/downloads.png' }
       ],
       serviceActions: [
-        { key: 'my-courses', label: '我的课程', badge: '3门', icon: '../../mine_images/我的课程.png' },
-        { key: 'free-data', label: '免流量服务', icon: '../../mine_images/免流量服务.png' },
-        { key: 'themes', label: '个性装扮', icon: '../../mine_images/个性装扮.png' },
-        { key: 'wallet', label: '我的钱包', badge: '¥128', icon: '../../mine_images/我的钱包.png' }
+        { key: 'my-courses', label: '我的课程', badge: '3门', icon: '../../mine_images/courses.png' },
+        { key: 'free-data', label: '免流量服务', icon: '../../mine_images/free_data.png' },
+        { key: 'themes', label: '个性装扮', icon: '../../mine_images/themes.png' },
+        { key: 'wallet', label: '我的钱包', badge: '¥128', icon: '../../mine_images/wallet.png' }
       ],
       serviceActions2: [
-        { key: 'mall-orders', label: '会员购', icon: '../../mine_images/会员购.png' },
-        { key: 'my-live', label: '我的直播', icon: '../../mine_images/我的直播.png' },
-        { key: 'comics', label: '漫画', icon: '../../mine_images/漫画.png' },
-        { key: 'promotion', label: '必火推广', icon: '../../mine_images/必火推广.png' }
+        { key: 'mall-orders', label: '会员购', icon: '../../mine_images/mall.png' },
+        { key: 'my-live', label: '我的直播', icon: '../../mine_images/live.png' },
+        { key: 'comics', label: '漫画', icon: '../../mine_images/comics.png' },
+        { key: 'promotion', label: '必火推广', icon: '../../mine_images/promotion.png' }
       ],
       moreActions: [
-        { key: 'customer-service', label: '联系客服', sub: '在线', icon: '../../mine_images/联系客服.png' },
-        { key: 'community', label: '社区中心', icon: '../../mine_images/社区中心.png' },
-        { key: 'charity', label: '公益', icon: '../../mine_images/公益.png' },
-        { key: 'workshop', label: '工房', icon: '../../mine_images/工房.png' },
-        { key: 'energy', label: '能量加油站', icon: '../../mine_images/能量加油站.png' },
-        { key: 'audio-mode', label: '听视频', icon: '../../mine_images/听视频.png' },
-        { key: 'teen-guardian', label: '未成年人守护', icon: '../../mine_images/未成年人守护.png' }
+        { key: 'customer-service', label: '联系客服', sub: '在线', icon: '../../mine_images/service.png' },
+        { key: 'community', label: '社区中心', icon: '../../mine_images/community.png' },
+        { key: 'charity', label: '公益', icon: '../../mine_images/charity.png' },
+        { key: 'workshop', label: '工房', icon: '../../mine_images/workshop.png' },
+        { key: 'energy', label: '能量加油站', icon: '../../mine_images/energy.png' },
+        { key: 'audio-mode', label: '听视频', icon: '../../mine_images/audio.png' },
+        { key: 'teen-guardian', label: '未成年人守护', icon: '../../mine_images/teen.png' }
       ],
 
       // ====== 内联数据 (原 render 中的硬编码数据) ======
@@ -2155,6 +2155,8 @@ page {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  padding-bottom: 100rpx;
+  box-sizing: border-box;
   transition: background .4s;
 }
 
@@ -2529,7 +2531,7 @@ page {
 .sfaq.op .sfq { color: var(--pink); }
 
 /* ====== Profile 子页面专用 ====== */
-.pf-banner { background: url('../../mine_images/主页背景.jpg') no-repeat center center; background-size: cover; position: relative; height: 320rpx; overflow: hidden; }
+.pf-banner { background: url('../../mine_images/banner_bg.jpg') no-repeat center center; background-size: cover; position: relative; height: 320rpx; overflow: hidden; }
 .pf-bg { position: absolute; inset: 0; transition: background .4s ease; }
 .pf-bg-btn { position: absolute; bottom: 20rpx; right: 28rpx; background: rgba(0,0,0,.45); color: #fff; padding: 8rpx 24rpx; border-radius: 28rpx; font-size: 22rpx; z-index: 2; }
 .pf-info-section { padding: 0 32rpx; background: var(--card-bg); position: relative; transition: background .4s; }
@@ -2600,7 +2602,7 @@ page {
 .bn .ni .nis { width: 52rpx; height: 52rpx; display: flex; align-items: center; justify-content: center; font-size: 44rpx; line-height: 1; }
 .bn .ni.a { color: var(--pink); font-weight: 600; }
 .bn .ni .ndot { position: absolute; top: 8rpx; width: 12rpx; height: 12rpx; background: #ff4d4f; border-radius: 50%; }
-.fs { height: 80rpx; }
+.fs { height: 20rpx; }
 
 /* ====== 输入框 ====== */
 .mi { width: 100%; padding: 20rpx 28rpx; border: 2rpx solid var(--brd); border-radius: var(--r); font-size: 30rpx; outline: none; color: var(--t); background: var(--input-bg); margin-bottom: 24rpx; transition: background .4s; box-sizing: border-box; }

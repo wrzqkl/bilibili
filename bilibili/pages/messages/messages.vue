@@ -94,8 +94,6 @@
 					<text>{{ msg.unreadCount > 99 ? '99+' : msg.unreadCount }}</text>
 				</view>
 			</view>
-			<!-- 底部占位，防止最后一项被导航栏遮挡 -->
-			<view style="height: 100rpx;"></view>
 		</scroll-view>
 
 		<!-- 底部菜单遮罩 -->
@@ -195,6 +193,8 @@ export default {
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
+	padding-bottom: 100rpx;
+	box-sizing: border-box;
 	font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", sans-serif;
 }
 

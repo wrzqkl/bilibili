@@ -88,7 +88,6 @@
 				<text class="empty-desc">换个分类看看其他视频吧</text>
 			</view>
 
-			<view style="height: 70px;"></view>
 		</scroll-view>
 
 		<view class="back-to-top" v-show="showBackToTop" @click="scrollToTop">
@@ -296,7 +295,7 @@ export default {
 
 		onFeedScroll(e) { this.showBackToTop = e.detail.scrollTop > 300; },
 		scrollToTop() {
-			this.scrollTopValue = this.scrollTopValue === 0 ? -1 : 0;
+			this.scrollTopValue = this.scrollTopValue === 0 ? 1 : 0;
 			this.showBackToTop = false;
 		},
 
@@ -330,6 +329,8 @@ export default {
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
+	padding-bottom: 100rpx;
+	box-sizing: border-box;
 	font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
 }
 

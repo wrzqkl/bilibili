@@ -79,7 +79,6 @@
 			<view class="feedback" @click="showToast('感谢你的反馈 ❤️')">
 				<text>反馈</text>
 			</view>
-			<view style="height: 20px;"></view>
 		</scroll-view>
 
 		<!-- 搜索覆盖层 -->
@@ -337,6 +336,8 @@ export default {
 	flex-direction: column;
 	position: relative;
 	margin: 0 auto;
+	padding-bottom: 100rpx;
+	box-sizing: border-box;
 }
 
 /* Toast */
