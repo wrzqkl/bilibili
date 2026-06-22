@@ -394,55 +394,80 @@ export default {
 .banner-btn-prev { left: 10px; }
 .banner-btn-next { right: 10px; }
 
-/* 视频列表 */
-.video-list { display: flex; flex-direction: column; }
+/* 视频列表 —— 两列网格，封面在上、详情在下 */
+.video-list {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 16rpx;
+	padding: 16rpx 16rpx;
+}
 .video-card {
-	display: flex; gap: 12px; padding: 12px 16px;
-	background: #fff; transition: all 0.3s ease;
-	position: relative; border-bottom: 1px solid #f1f2f5;
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	border-radius: 12rpx;
+	overflow: hidden;
+	position: relative;
+	transition: all 0.3s ease;
 }
-.video-card:active { background: #f9f9fa; }
+.video-card:active { background: #f9f9fa; transform: scale(0.97); }
 .video-card .thumb {
-	width: 140px; height: 88px; border-radius: 6px;
-	flex-shrink: 0; position: relative; overflow: hidden; background: #e0e0e0;
+	width: 100%;
+	padding-top: 56.25%;
+	position: relative;
+	overflow: hidden;
+	background: #e0e0e0;
 }
-.video-card .thumb .thumb-image { width: 100%; height: 100%; }
+.video-card .thumb .thumb-image {
+	position: absolute;
+	top: 0; left: 0;
+	width: 100%; height: 100%;
+}
 .video-card .thumb .duration {
-	position: absolute; bottom: 4px; right: 4px;
+	position: absolute; bottom: 8rpx; right: 8rpx;
 	background: rgba(0,0,0,0.7); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 3px;
 }
 .video-card .thumb .play-badge {
-	position: absolute; bottom: 4px; left: 4px;
+	position: absolute; bottom: 8rpx; left: 8rpx;
 	background: rgba(0,0,0,0.65); color: #fff; font-size: 10px;
 	padding: 2px 8px; border-radius: 3px; display: flex; align-items: center; gap: 4px;
 }
 .video-card .info {
-	flex: 1; display: flex; flex-direction: column; justify-content: space-between;
-	min-width: 0; padding: 2px 0; padding-right: 28px;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	min-width: 0;
+	padding: 16rpx 20rpx 20rpx;
 }
 .video-card .info .title {
-	font-size: 14px; font-weight: 500; color: #18191c; line-height: 1.4;
+	font-size: 13px; font-weight: 500; color: #18191c; line-height: 1.4;
 	display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+	margin-bottom: 8rpx;
 }
-.video-card .info .meta { font-size: 12px; color: #9499a0; display: flex; flex-direction: column; gap: 2px; }
-.video-card .info .meta .stats { display: flex; gap: 12px; }
+.video-card .info .meta {
+	font-size: 11px; color: #9499a0;
+	display: flex; flex-direction: column; gap: 4rpx;
+}
+.video-card .info .meta .stats { display: flex; gap: 12rpx; }
 .video-card .delete-btn {
-	position: absolute; top: 12px; right: 12px; width: 24px; height: 24px;
-	border: none; background: rgba(255,255,255,0.9); color: #999;
-	font-size: 14px; border-radius: 50%; display: flex;
+	position: absolute; top: 8rpx; right: 8rpx; width: 36rpx; height: 36rpx;
+	border: none; background: rgba(0,0,0,0.35); color: #fff;
+	font-size: 20rpx; border-radius: 50%; display: flex;
 	align-items: center; justify-content: center; z-index: 2;
 }
 .video-card .delete-btn:active { background: #ff4d4f; color: #fff; }
 
+/* 平板 —— 间隙略大 */
 @media (min-width: 769px) {
-	.video-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 12px 20px; }
-	.video-card { flex-direction: column; border-radius: 12px; border: 1px solid #f0f0f0; padding: 0; border-bottom: none; }
-	.video-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); transform: translateY(-2px); }
-	.video-card .thumb { width: 100%; height: 0; padding-top: 56.25%; border-radius: 12px 12px 0 0; }
-	.video-card .thumb .thumb-image { position: absolute; top: 0; left: 0; }
-	.video-card .info { padding: 12px 14px 14px; padding-right: 14px; }
+	.video-list { gap: 20rpx; padding: 20rpx 32rpx; }
+	.video-card .info { padding: 20rpx 24rpx 24rpx; }
+	.video-card .info .title { font-size: 14px; }
 }
-@media (min-width: 1100px) { .video-list { grid-template-columns: repeat(3, 1fr); padding: 16px 24px; } }
+/* 桌面 —— 三列 */
+@media (min-width: 1100px) {
+	.video-list { grid-template-columns: repeat(3, 1fr); padding: 24rpx 40rpx; }
+}
 
 /* 返回顶部 */
 .back-to-top { position: fixed;

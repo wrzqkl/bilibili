@@ -199,6 +199,8 @@ export default {
 			this.loginLoading = true
 			setTimeout(() => {
 				this.loginLoading = false
+				// 清除旧用户的本地状态，防止串号
+				uni.removeStorageSync('bili_mine_state')
 				// 保存登录状态
 				uni.setStorageSync('bili_is_logged_in', true)
 				uni.setStorageSync('bili_username', username)

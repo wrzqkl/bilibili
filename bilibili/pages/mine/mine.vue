@@ -1059,6 +1059,61 @@
   </view>
 </template>
 <script>
+// ====== 用户资料库 ======
+const USER_PROFILES = {
+	'test': {
+		name: 'test', uid: '111111', av: '🐱', bio: '这个人很懒，什么都没有写...🍃',
+		gender: '保密', birth: '2000-01-01', school: '未知', loc: '未知',
+		coins: 50, balance: 50.00, vipType: '月度', vipExp: '2026-12-31', vipLv: 1,
+		phone: '138****0000', email: 'test@test.com', pwd: '123456',
+		theme: 'pink'
+	},
+	'王润姿': {
+		name: '王润姿', uid: '2312505003', av: '🐼', bio: '热爱生活，热爱分享 ✨',
+		gender: '女', birth: '2004-03-15', school: '三亚学院', loc: '海南',
+		coins: 120, balance: 256.80, vipType: '年度', vipExp: '2027-08-20', vipLv: 5,
+		phone: '139****2164', email: '2312505003@qq.com', pwd: '123456',
+		theme: 'pink'
+	},
+	'郭瑾涵': {
+		name: '郭瑾涵', uid: '2312505005', av: '🦊', bio: '动画/游戏/音乐 🎮🎵',
+		gender: '女', birth: '2005-11-08', school: '三亚学院', loc: '海南',
+		coins: 95, balance: 180.20, vipType: '季度', vipExp: '2026-09-15', vipLv: 3,
+		phone: '138****5678', email: '2312505005@qq.com', pwd: '123456',
+		theme: 'blue'
+	},
+	'李睿': {
+		name: '李睿', uid: '2312505039', av: '🐱', bio: '这个人很懒，什么都没有写...🍃',
+		gender: '女', birth: '2005-07-01', school: '三亚学院', loc: '海南',
+		coins: 86, balance: 128.50, vipType: '年度', vipExp: '2027-06-17', vipLv: 4,
+		phone: '13930629164', email: '260551385@qq.com', pwd: '123456',
+		theme: 'pink'
+	},
+	'李一佳': {
+		name: '李一佳', uid: '2312505047', av: '🐰', bio: '摄影爱好者 📷 记录美好瞬间',
+		gender: '女', birth: '2005-02-22', school: '三亚学院', loc: '海南',
+		coins: 72, balance: 95.00, vipType: '月度', vipExp: '2026-07-31', vipLv: 2,
+		phone: '139****9012', email: '2312505047@qq.com', pwd: '123456',
+		theme: 'green'
+	},
+	'袁冶': {
+		name: '袁冶', uid: '2312505002', av: '🐻', bio: '代码改变世界 💻',
+		gender: '男', birth: '2005-05-10', school: '三亚学院', loc: '海南',
+		coins: 105, balance: 320.00, vipType: '年度', vipExp: '2027-12-01', vipLv: 4,
+		phone: '138****3456', email: '2312505002@qq.com', pwd: '123456',
+		theme: 'pink'
+	}
+}
+
+// 默认用户资料（未登录或未知用户）
+const DEFAULT_PROFILE = {
+	name: '未登录', uid: '--------', av: '👤', bio: '请先登录账号',
+	gender: '保密', birth: '----', school: '--', loc: '--',
+	coins: 0, balance: 0, vipType: '暂无', vipExp: '--', vipLv: 0,
+	phone: '--------', email: '--------', pwd: '',
+	theme: 'pink'
+}
+
 export default {
   name: 'BilibiliMine',
   data() {
@@ -1113,24 +1168,24 @@ export default {
       editLoc: '',
       editBio: '',
 
-      // ====== 用户数据 (S 对象) ======
+      // ====== 用户数据 (S 对象，登录后动态加载) ======
       S: {
-        name: '李睿',
-        uid: '2312505039',
-        av: '🐱',
-        bio: '这个人很懒，什么都没有写...🍃',
-        gender: '女',
-        birth: '2005-07-01',
-        school: '三亚学院',
-        loc: '海南',
-        coins: 86,
-        balance: 128.50,
-        vipType: '年度',
-        vipExp: '2027-06-17',
-        vipLv: 4,
-        phone: '13930629164',
-        email: '260551385@qq.com',
-        pwd: '123456',
+        name: DEFAULT_PROFILE.name,
+        uid: DEFAULT_PROFILE.uid,
+        av: DEFAULT_PROFILE.av,
+        bio: DEFAULT_PROFILE.bio,
+        gender: DEFAULT_PROFILE.gender,
+        birth: DEFAULT_PROFILE.birth,
+        school: DEFAULT_PROFILE.school,
+        loc: DEFAULT_PROFILE.loc,
+        coins: DEFAULT_PROFILE.coins,
+        balance: DEFAULT_PROFILE.balance,
+        vipType: DEFAULT_PROFILE.vipType,
+        vipExp: DEFAULT_PROFILE.vipExp,
+        vipLv: DEFAULT_PROFILE.vipLv,
+        phone: DEFAULT_PROFILE.phone,
+        email: DEFAULT_PROFILE.email,
+        pwd: DEFAULT_PROFILE.pwd,
         storageTotal: 1024,
         storageUsed: 3.2,
         downloads: {},
@@ -1378,16 +1433,43 @@ export default {
     }
   },
   mounted() {
-    this.loadState();
+    this.loadUserProfile();   // ⭐ 先根据登录账号加载用户资料
+    this.loadState();         // 再覆盖本地保存的状态（如果有）
     this.initStaticData();
-    // 初始化编辑资料的临时数据
     this.resetEditData();
     if (this.S.settings.darkMode) {
       uni.setNavigationBarColor({ frontColor: '#ffffff', backgroundColor: '#1a1a2e' });
     }
-    // ⚠️ 删除 window.__vue_instance__ = this (uniapp App 沙盒禁止)
   },
   methods: {
+    // ========== 用户资料加载 ==========
+    loadUserProfile() {
+      try {
+        var username = uni.getStorageSync('bili_username');
+        if (username && USER_PROFILES[username]) {
+          var profile = USER_PROFILES[username];
+          // 只覆盖个人资料字段，保留 settings/theme/games 等本地数据
+          this.S.name = profile.name;
+          this.S.uid = profile.uid;
+          this.S.av = profile.av;
+          this.S.bio = profile.bio;
+          this.S.gender = profile.gender;
+          this.S.birth = profile.birth;
+          this.S.school = profile.school;
+          this.S.loc = profile.loc;
+          this.S.coins = profile.coins;
+          this.S.balance = profile.balance;
+          this.S.vipType = profile.vipType;
+          this.S.vipExp = profile.vipExp;
+          this.S.vipLv = profile.vipLv;
+          this.S.phone = profile.phone;
+          this.S.email = profile.email;
+          this.S.pwd = profile.pwd;
+          this.S.theme = profile.theme || 'pink';
+        }
+      } catch (e) {}
+    },
+
     // ========== 初始化 ==========
     initStaticData() {
       // 热门游戏
@@ -1483,13 +1565,20 @@ export default {
         var saved = uni.getStorageSync('bili_mine_state');
         if (saved) {
           var parsed = JSON.parse(saved);
-          Object.assign(this.S, parsed);
+          // 只有 _savedFor 与当前登录用户完全匹配时才恢复已保存状态
+          var currentUser = uni.getStorageSync('bili_username') || '';
+          if (parsed._savedFor && parsed._savedFor === currentUser) {
+            Object.assign(this.S, parsed);
+          }
         }
       } catch (e) {}
       this.resetEditData();
     },
     saveState() {
-      try { uni.setStorageSync('bili_mine_state', JSON.stringify(this.S)); } catch (e) {}
+      try {
+        this.S._savedFor = uni.getStorageSync('bili_username') || '';
+        uni.setStorageSync('bili_mine_state', JSON.stringify(this.S));
+      } catch (e) {}
     },
     resetEditData() {
       this.editName = this.S.name;
@@ -1526,11 +1615,14 @@ export default {
     // ========== 退出 / 切换 ==========
     handleLogout() {
       this.logoutModalVisible = false;
+      // 清除登录状态
+      uni.removeStorageSync('bili_is_logged_in');
+      uni.removeStorageSync('bili_username');
       this.showToast('👋已退出');
       var self = this;
-      setTimeout(function() { uni.reLaunch({ url: '/pages/index/index' }); }, 800);
+      setTimeout(function() { uni.reLaunch({ url: '/pages/login/login' }); }, 800);
     },
-    switchAccount() { uni.reLaunch({ url: '/pages/index/index' }); },
+    switchAccount() { uni.reLaunch({ url: '/pages/login/login' }); },
     goPage(name) {
       if (name === 'home') { uni.reLaunch({ url: '/pages/index/index' }); }
       else if (name === 'search') { uni.navigateTo({ url: '/pages/search/bilibili-search' }); }

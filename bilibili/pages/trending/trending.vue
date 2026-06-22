@@ -1,15 +1,18 @@
 <template>
   <view class="page-container">
-    <view class="content-card">
-      <view class="top-header">
-        <view class="header-title">热门</view>
-        <view class="tabs">
-          <view class="tab-item" :class="{ active: currentTab === 0 }" @click="switchInnerTab(0)">热门视频</view>
-          <view class="tab-item" :class="{ active: currentTab === 1 }" @click="switchInnerTab(1)">每周必看</view>
-          <view class="tab-item" :class="{ active: currentTab === 2 }" @click="switchInnerTab(2)">排行榜</view>
-        </view>
-      </view>
+    <!-- 头部 -->
+    <view class="page-header">
+      <view class="header-title">热门</view>
+    </view>
 
+    <!-- 标签栏 -->
+    <view class="tabs">
+      <view class="tab-item" :class="{ active: currentTab === 0 }" @click="switchInnerTab(0)">热门视频</view>
+      <view class="tab-item" :class="{ active: currentTab === 1 }" @click="switchInnerTab(1)">每周必看</view>
+      <view class="tab-item" :class="{ active: currentTab === 2 }" @click="switchInnerTab(2)">排行榜</view>
+    </view>
+
+    <scroll-view class="video-list-wrap" scroll-y="true" :scroll-top="scrollTopValue" :scroll-with-animation="true" @scroll="onVideoScroll">
       <view class="video-list" id="videoList">
         <view
           class="video-item"
@@ -32,7 +35,8 @@
           </view>
         </view>
       </view>
-    </view>
+      <view style="height: 100rpx;"></view>
+    </scroll-view>
 
     <view class="back-to-top" v-show="showBackTop" @click="scrollToTop">
       <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -48,6 +52,7 @@ export default {
     return {
       currentTab: 0,
       showBackTop: false,
+      scrollTopValue: 0,
       hotVideos: [
         {title:'《绝区零》维琳娜角色PV | 拟剧论',author:'绝区零',duration:'3:28',views:'32.2万',danmaku:'2.1千',thumb:'https://images.weserv.nl/?url=https://i0.hdslb.com/bfs/archive/eb6d362a0b2b68ee2ea6a04110dca848b80c5258.jpg',bvid:'BV1mrjN6qE4C',desc:'全新S级代理人维琳娜登场！',tags:['绝区零','角色PV','维琳娜']},
         {title:'日本烤羊自助！来自蒙古可汗，到底好吃吗',author:'平平出击',duration:'11:03',views:'14.9万',danmaku:'329',thumb:'https://images.weserv.nl/?url=https://i2.hdslb.com/bfs/archive/e158a84e40df88d6c378d1f13a25c6bc0d9ef12a.jpg',bvid:'BV1U4jg6pEZS',desc:'在日本吃蒙古烤羊自助',tags:['美食','探店','日本']},
@@ -93,10 +98,10 @@ export default {
       return this.rankVideos;
     }
   },
-  onPageScroll(e) {
-    this.showBackTop = e.scrollTop > 300;
-  },
   methods: {
+    onVideoScroll(e) {
+      this.showBackTop = e.detail.scrollTop > 300;
+    },
     switchInnerTab(index) {
       this.currentTab = index;
       this.scrollToTop();
@@ -123,27 +128,93 @@ export default {
       uni.navigateTo({ url: url });
     },
     scrollToTop() {
-      uni.pageScrollTo({ scrollTop: 0, duration: 300 });
+      this.scrollTopValue = this.scrollTopValue === 0 ? -1 : 0;
+      this.showBackTop = false;
     }
   }
 };
 </script>
 
 <style scoped>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
 :deep(img), image {
   referrerpolicy: "no-referrer";
 }
-.page-container { width: 100%; min-height: 100vh; background: #f5f5f5; }
-.content-card { background: #fff; border-radius: 16px 16px 0 0; margin-top: 12px; min-height: calc(100vh - 12px); box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04); }
 
-.top-header { padding: 16px 16px 8px; background: #fff; position: sticky; top: 0; z-index: 50; border-radius: 16px 16px 0 0; margin-top: 12px; }
-.header-title { font-size: 18px; font-weight: 700; color: #222; margin-bottom: 10px; padding-bottom: 12px; border-bottom: 1px solid #e8e8e8; }
-.tabs { display: flex; justify-content: space-around; font-size: 13px; color: #999; }
-.tab-item { flex: 1; text-align: center; padding: 8px 0; cursor: pointer; transition: all 0.3s ease; color: #999; position: relative; }
-.tab-item.active { color: #fb7299; font-weight: 500; }
-.tab-item.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 32px; height: 3px; background: #fb7299; border-radius: 2px; }
+.page-container {
+  width: 100%;
+  height: 100vh;
+  background: #f1f2f3;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", sans-serif;
+}
 
-.video-list { padding: 12px 16px 30px; background: #f5f5f5; }
+/* 头部样式 - 与其他页面统一 */
+.page-header {
+  height: 96rpx;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-bottom: 1rpx solid #e3e5e7;
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #18191c;
+}
+
+/* 标签栏 */
+.tabs {
+  display: flex;
+  background: #fff;
+  flex-shrink: 0;
+  border-bottom: 1rpx solid #e3e5e7;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  font-size: 28rpx;
+  color: #9499a0;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.tab-item.active {
+  color: #fb7299;
+  font-weight: 600;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background: #fb7299;
+  border-radius: 2rpx;
+}
+
+/* 视频列表滚动区 */
+.video-list-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.video-list {
+  padding: 12px 16px 30px;
+}
 .video-item { display: flex; padding: 14px 0; border-bottom: 1px solid #e8e8e8; gap: 12px; align-items: flex-start; cursor: pointer; }
 .video-item:active { background: #ebebeb; }
 .video-item:last-child { border-bottom: none; }
